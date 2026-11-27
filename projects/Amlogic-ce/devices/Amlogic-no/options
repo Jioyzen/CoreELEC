@@ -169,8 +169,8 @@ fi
 # Optional complete media edition; the base board profile stays minimal.
 if [ "${JIEFU_BOARD}" = "yes" ]; then
   SUBDEVICES=""
-  DTBIMG="g12a_s905x2_u212_2g_jeff2021.dtb"
-  ADDITIONAL_DRIVERS+=" rtl88x2cs-s905x2"
+  DTBIMG="g12a_s905x2_u212_2g_jeff2021_nu.dtb"
+  ADDITIONAL_DRIVERS+=" rtl88x2bs-jiefu"
   ADDITIONAL_PACKAGES+=" jiefu-board"
 fi
 

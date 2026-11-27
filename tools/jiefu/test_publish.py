@@ -20,15 +20,15 @@ class PublishTests(unittest.TestCase):
             if p.name != 'SHA256SUMS'))
 
     def fixture(self, root):
-        tag = 'jiefu-20261107-120000-aaaaaaaa'
+        tag = 'jiefu-nu-20261107-120000-aaaaaaaa'
         version = '22.0-Piers_devel_20261107120000'
-        package = root / 'CE22-Jiefu-20261107-120000.tar'
+        package = root / 'CE22-Jiefu-NU-20261107-120000.tar'
         package.write_bytes(b'test upgrade')
-        (root / 'CE22-Jiefu-20261107-120000.img.gz').write_bytes(b'test flash image')
-        manifest = {'dt_id': BOARD_ID, 'edition': 'jiefu-media', 'dolby_vision': False,
+        (root / 'CE22-Jiefu-NU-20261107-120000.img.gz').write_bytes(b'test flash image')
+        manifest = {'dt_id': BOARD_ID, 'edition': 'jiefu-nu-media', 'dolby_vision': False,
                     'source_commit': self.revision, 'version': version, 'release_tag': tag,
                     'image_validation': 'passed', 'media_offline_validation': 'passed'}
-        feed = {'schema': 1, 'edition': 'jiefu-media', 'board_id': BOARD_ID,
+        feed = {'schema': 1, 'edition': 'jiefu-nu-media', 'board_id': BOARD_ID,
                 'architecture': 'Amlogic-no.aarch64', 'build_id': self.revision, 'version': version,
                 'artifact': {'name': package.name, 'size': package.stat().st_size,
                              'sha256': sha256(package),
@@ -54,13 +54,13 @@ class PublishTests(unittest.TestCase):
             for command in (create, edit):
                 self.assertIn('--prerelease', command)
                 self.assertIn('--latest=false', command)
-                self.assertNotIn('jiefu-channel', command)
+                self.assertNotIn('jiefu-nu-channel', command)
 
     def test_checksum_mismatch_prevents_any_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             self.fixture(root)
-            (root / 'CE22-Jiefu-20261107-120000.tar').write_bytes(b'changed')
+            (root / 'CE22-Jiefu-NU-20261107-120000.tar').write_bytes(b'changed')
             with patch.object(publish.subprocess, 'run') as run, self.assertRaises(ValueError):
                 publish.publish(root, self.revision)
             run.assert_not_called()

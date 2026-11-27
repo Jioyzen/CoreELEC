@@ -33,11 +33,11 @@ def verify(output, expected_commit):
     manifest = json.loads((output / 'build-manifest.json').read_text())
     feed = json.loads((output / 'update.json').read_text())
     tag = manifest['release_tag']
-    if (manifest['dt_id'] != BOARD_ID or manifest['edition'] != 'jiefu-media' or
+    if (manifest['dt_id'] != BOARD_ID or manifest['edition'] != 'jiefu-nu-media' or
             manifest['dolby_vision'] is not False or
             manifest['source_commit'] != expected_commit or
             not re.fullmatch('[0-9a-f]{40}', expected_commit) or
-            not re.fullmatch('jiefu-[0-9]{8}-[0-9]{6}-[0-9a-f]{8}', tag)):
+            not re.fullmatch('jiefu-nu-[0-9]{8}-[0-9]{6}-[0-9a-f]{8}', tag)):
         raise ValueError('Wrong Jiefu release identity or source commit')
     if (manifest['image_validation'] != 'passed' or
             manifest['media_offline_validation'] != 'passed'):
@@ -72,7 +72,7 @@ def publish(output, expected_commit):
     # Keep uploads private until all assets have reached GitHub successfully.
     subprocess.run(['gh', 'release', 'create', tag, '--repo', REPOSITORY,
                     '--target', expected_commit, '--draft', '--prerelease', '--latest=false',
-                    '--title', 'CoreELEC 22 NO · Jiefu 媒体完整版 · ' +
+                    '--title', 'CoreELEC 22 NO · Jiefu NU 媒体完整版 · ' +
                     manifest['version'].rsplit('_', 1)[-1][:8],
                     '--notes-file', str(output / 'RELEASE-NOTES.md'),
                     *map(str, sorted(output.iterdir()))], check=True)

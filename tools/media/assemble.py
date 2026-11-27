@@ -77,7 +77,7 @@ def assemble(lock, output, cache):
             if p.suffix in {'.xml','.py','.json','.conf','.rules','.sh','.service','.md','.po','.txt'}:
                 check_text(rel,p.read_bytes())
             files[rel]={'sha256':sha256(p),'size':p.stat().st_size,'mode':0o755 if p.stat().st_mode&0o111 else 0o644}
-        board_id = ('g12a_s905x2_u212_2g_jeff2021' if os.environ.get('JIEFU_BOARD') == 'yes'
+        board_id = ('g12a_s905x2_u212_2g_jeff2021_nu' if os.environ.get('JIEFU_BOARD') == 'yes'
                     else 'g12a_s905x2_u212_2g_rtl8822cs')
         profile={'schema':1,'edition':'media','board_id':board_id,
                  'addons':{aid:m.get('version') for aid,m in sorted(manifests.items())},

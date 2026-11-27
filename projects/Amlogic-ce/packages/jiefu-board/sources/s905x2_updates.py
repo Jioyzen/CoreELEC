@@ -9,12 +9,12 @@ import urllib.parse
 import urllib.request
 import urllib.error
 
-FEED_URL = 'https://github.com/Jioyzen/CoreELEC/releases/download/jiefu-channel/update.json'
+FEED_URL = 'https://github.com/Jioyzen/CoreELEC/releases/download/jiefu-nu-channel/update.json'
 RELEASE_BASE = 'https://github.com/Jioyzen/CoreELEC/releases/download/'
-BOARD_ID = 'g12a_s905x2_u212_2g_jeff2021'
+BOARD_ID = 'g12a_s905x2_u212_2g_jeff2021_nu'
 ARCHITECTURE = 'Amlogic-no.aarch64'
-EDITION = 'jiefu-media'
-CHANNEL = 'Jiefu-S905X2-NO-22'
+EDITION = 'jiefu-nu-media'
+CHANNEL = 'Jiefu-NU-22'
 MARKER = '/usr/share/jiefu/manifest.json'
 
 
@@ -33,7 +33,7 @@ def validate_feed(data, architecture=ARCHITECTURE):
     artifact = data['artifact']
     name = artifact['name']
     stamp = data['version'].rsplit('_', 1)[1]
-    expected = 'CE22-Jiefu-' + stamp[:8] + '-' + stamp[8:] + '.tar'
+    expected = 'CE22-Jiefu-NU-' + stamp[:8] + '-' + stamp[8:] + '.tar'
     if name != expected:
         raise ValueError('Unexpected upgrade package name')
     url = artifact['url']
@@ -104,7 +104,7 @@ def manual_response(feed):
     base, name = url.rsplit('/', 1)
     return {CHANNEL: {
         'url': base + '/',
-        'prettyname_regex': r'CE22-Jiefu-(.*?)\.tar',
+        'prettyname_regex': r'CE22-Jiefu-NU-(.*?)\.tar',
         'project': {ARCHITECTURE: {'releases': {'1': {'file': {'name': name}}}}},
     }}
 

@@ -20,11 +20,11 @@ spec.loader.exec_module(updates)
 
 
 def feed():
-    name = 'CE22-Jiefu-20261101-073014.tar'
-    return {'schema': 1, 'edition': 'jiefu-media', 'board_id': BOARD_ID,
+    name = 'CE22-Jiefu-NU-20261101-073014.tar'
+    return {'schema': 1, 'edition': 'jiefu-nu-media', 'board_id': BOARD_ID,
             'architecture': 'Amlogic-no.aarch64', 'version': '22.0-Piers_devel_20261101073014',
             'build_id': 'a' * 40, 'artifact': {'name': name, 'size': 100,
-            'sha256': 'b' * 64, 'url': updates.RELEASE_BASE + 'jiefu-test/' + name}}
+            'sha256': 'b' * 64, 'url': updates.RELEASE_BASE + 'jiefu-nu-test/' + name}}
 
 
 class UpdateTests(unittest.TestCase):
@@ -75,8 +75,9 @@ class PackageTests(unittest.TestCase):
         self.run_bash('''
 TARGET_ARCH=aarch64; JIEFU_BOARD=yes; S905X2_BOARD=no; JIOYZEN_MEDIA_EDITION=yes
 . "$1"
-[ "$DTBIMG" = "g12a_s905x2_u212_2g_jeff2021.dtb" ]
+[ "$DTBIMG" = "g12a_s905x2_u212_2g_jeff2021_nu.dtb" ]
 case " $ADDITIONAL_PACKAGES " in *" jiefu-board "*) ;; *) exit 1 ;; esac
+case " $ADDITIONAL_DRIVERS " in *" rtl88x2bs-jiefu "*) ;; *) exit 1 ;; esac
 case " $ADDITIONAL_PACKAGES " in *" s905x2-board "*) exit 1 ;; esac
 case " $ADDITIONAL_PACKAGES " in *" jioyzen-media "*) ;; *) exit 1 ;; esac
 ''', options)
@@ -95,6 +96,7 @@ case " $ADDITIONAL_PACKAGES " in *" jioyzen-media "*) ;; *) exit 1 ;; esac
             self.assertFalse(manifest['dolby_vision'])
             self.assertFalse(list(path.rglob('dovi*')))
             self.assertTrue((path / 'usr/lib/coreelec/evrepeat-policy.sh').is_file())
+            self.assertTrue((path / 'usr/lib/coreelec/jiefu-nu-wifi.sh').is_file())
 
     def test_official_tee_and_dv_loader_are_unchanged(self):
         package = ROOT / 'projects/Amlogic-ce/packages/linux-drivers/amlogic/opentee_linuxdriver'

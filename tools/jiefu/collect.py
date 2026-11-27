@@ -23,7 +23,7 @@ from verify_image import verify_image
 
 def collect():
     target = pathlib.Path(os.environ['TARGET_DIR'])
-    build = pathlib.Path(os.environ['BUILD_DIR']) / 'build.CoreELEC-Amlogic-no.aarch64-22-jiefu'
+    build = pathlib.Path(os.environ['BUILD_DIR']) / 'build.CoreELEC-Amlogic-no.aarch64-22-jiefu-nu'
     stem = (build / 'BUILD_FILENAME').read_text().strip()
     assert pathlib.Path(stem).name == stem and stem.startswith('CoreELEC-Amlogic-no.aarch64-')
     image = target / (stem + '-Generic.img.gz')
@@ -85,13 +85,13 @@ def collect():
     with tempfile.TemporaryDirectory(prefix='.jiefu-release-', dir=target) as staging:
         stage = pathlib.Path(staging)
         stamp = version.rsplit('_', 1)[1]
-        name = 'CE22-Jiefu-' + stamp[:8] + '-' + stamp[8:]
+        name = 'CE22-Jiefu-NU-' + stamp[:8] + '-' + stamp[8:]
         shutil.copy2(image, stage / (name + '.img.gz'))
         package = stage / (name + '.tar')
         shutil.copy2(update, package)
         verify_image(stage, build / 'toolchain')
-        tag = 'jiefu-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S') + '-' + revision[:8]
-        feed = {'schema': 1, 'edition': 'jiefu-media', 'board_id': BOARD_ID,
+        tag = 'jiefu-nu-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S') + '-' + revision[:8]
+        feed = {'schema': 1, 'edition': 'jiefu-nu-media', 'board_id': BOARD_ID,
                 'architecture': 'Amlogic-no.aarch64', 'version': version, 'build_id': revision,
                 'artifact': {'name': package.name, 'size': package.stat().st_size,
                              'sha256': sha256(package),

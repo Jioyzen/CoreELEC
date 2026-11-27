@@ -1,0 +1,31 @@
+diff --git a/hal/rtl8822b/sdio/rtl8822bs_io.c b/hal/rtl8822b/sdio/rtl8822bs_io.c
+index 381ff7c..b68f270 100644
+--- a/hal/rtl8822b/sdio/rtl8822bs_io.c
++++ b/hal/rtl8822b/sdio/rtl8822bs_io.c
+@@ -270,6 +270,15 @@ static struct recv_buf *sd_recv_rxfifo(PADAPTER adapter, u32 size)
+ 		return NULL;
+ 	}
+ 
++	/* CMD53 writes the aligned length, which can exceed the payload. */
++	if (unlikely(bufsz < size || bufsz > skb_tailroom(pkt))) {
++		pr_warn_ratelimited("rtl88x2bs: RX FIFO length %u (aligned %u, room %u)\n",
++				    size, bufsz, skb_tailroom(pkt));
++		rtl8822bs_free_recvbuf_skb(recvbuf);
++		rtw_enqueue_recvbuf(recvbuf, &recvpriv->free_recv_buf_queue);
++		return NULL;
++	}
++
+ 	/* 3. read data from rxfifo */
+ 	rbuf = skb_put(pkt, size);
+ 	ret = rtl8822bs_read_port(d, bufsz, rbuf);
+diff --git a/os_dep/linux/sdio_intf.c b/os_dep/linux/sdio_intf.c
+index da768b5..1f09e55 100644
+--- a/os_dep/linux/sdio_intf.c
++++ b/os_dep/linux/sdio_intf.c
+@@ -1372,3 +1372,6 @@ int rtw_sdio_set_power(int on)
+ 
+ module_init(rtw_drv_entry);
+ module_exit(rtw_drv_halt);
++
++/* CoreELEC namespaces the VFS helpers used by the file I/O wrappers. */
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);

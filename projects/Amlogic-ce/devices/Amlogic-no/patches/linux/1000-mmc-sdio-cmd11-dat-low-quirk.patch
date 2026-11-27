@@ -1,0 +1,34 @@
+--- a/drivers/mmc/core/core.c
++++ b/drivers/mmc/core/core.c
+@@ -1208,6 +1208,21 @@
+ 	return 0;
+ }
+ 
++/*
++ * Some soldered Amlogic SDIO modules acknowledge CMD11 while the
++ * controller reports DAT high. A board DT can opt in to proceeding
++ * with the switch. Keep the post-switch check and tuning intact.
++ */
++static bool mmc_sdio_omit_dat_low_check(struct mmc_host *host)
++{
++	return (host->caps & MMC_CAP_NONREMOVABLE) &&
++	       (host->caps2 & (MMC_CAP2_NO_SD | MMC_CAP2_NO_MMC |
++			       MMC_CAP2_NO_SDIO)) ==
++		       (MMC_CAP2_NO_SD | MMC_CAP2_NO_MMC) &&
++	       of_property_read_bool(mmc_dev(host)->of_node,
++				     "amlogic,sdio-cmd11-no-dat-low");
++}
++
+ int mmc_set_uhs_voltage(struct mmc_host *host, u32 ocr)
+ {
+ 	struct mmc_command cmd = {};
+@@ -1239,7 +1254,8 @@
+ 	 * after the response of cmd11, but wait 1 ms to be sure
+ 	 */
+ 	mmc_delay(1);
+-	if (host->ops->card_busy && !host->ops->card_busy(host)) {
++	if (host->ops->card_busy && !host->ops->card_busy(host) &&
++	    !mmc_sdio_omit_dat_low_check(host)) {
+ 		err = -EAGAIN;
+ 		goto power_cycle;
+ 	}

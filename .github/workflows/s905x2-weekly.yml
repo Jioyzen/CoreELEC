@@ -1,4 +1,4 @@
-name: Jiefu S905X2 NO media image (manual)
+name: Jiefu S905X2-NU media image (manual)
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +20,7 @@ jobs:
   build:
     permissions:
       contents: write
-    if: github.ref == 'refs/heads/jiefu-s905x2-no'
+    if: github.ref == 'refs/heads/jiefu-nu-8822bs'
     runs-on: [self-hosted, Linux, X64, coreelec-s905x2, jiefu]
     timeout-minutes: 1440
     steps:
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.validation_only }}
         with:
-          name: CE22-Jiefu-${{ github.run_number }}
+          name: CE22-Jiefu-NU-${{ github.run_number }}
           path: ${{ steps.image.outputs.release_dir }}/
           if-no-files-found: error
           retention-days: 14

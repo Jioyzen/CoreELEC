@@ -1,0 +1,14 @@
+[Unit]
+Description=Jiefu S905X2-NU RTL8822BS Wi-Fi driver
+After=systemd-modules-load.service systemd-udev-trigger.service sys-kernel-debug.mount
+Wants=sys-kernel-debug.mount
+Before=connman.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/coreelec/jiefu-nu-wifi.sh
+RemainAfterExit=yes
+TimeoutStartSec=30s
+
+[Install]
+WantedBy=multi-user.target

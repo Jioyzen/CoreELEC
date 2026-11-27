@@ -6,7 +6,7 @@ import json
 import pathlib
 import subprocess
 
-BOARD_ID = 'g12a_s905x2_u212_2g_jeff2021'
+BOARD_ID = 'g12a_s905x2_u212_2g_jeff2021_nu'
 OEM_ID = 'g12a_s905x2_u212_2g_rtl8822cs'
 FIRMWARE_SHA256 = '42db5218c54b0638e1bafdbc7d0986172288e55a9e1c879080d41206bb87dfa2'
 
@@ -35,6 +35,9 @@ def validate_dtb(dtb):
     assert fdt(dtb, '/dwc2_a@ff400000', 'status') == 'disabled'
     assert fdt(dtb, '/dwc3@ff500000', 'status') == 'okay'
     assert fdt(dtb, '/sd2@ffe05000', 'max-frequency-sdio', 'u') == '167000000'
+    assert fdt(dtb, '/sd2@ffe05000', 'amlogic,sdio-cmd11-no-dat-low') == ''
+    assert fdt(dtb, '/aml_pm', 'reg', 'x') == '0 ff8000a8 0 4 0 ff80023c 0 4'
+    assert fdt(dtb, '/mdio-multiplexer@0xff64c000/mdio@0', 'status') == 'disabled'
     assert fdt(dtb, '/vout_mux', 'status') == 'okay'
     assert fdt(dtb, '/vout_mux', 'compatible') == 'amlogic, vout_mux'
     clocks = fdt(dtb, '/ethernet@ff3f0000', 'clocks', 'x').split()
@@ -62,7 +65,10 @@ def validate_system(system):
     assert 'ExecStart=/usr/lib/coreelec/tee-loader start' in service
     assert 'ExecStop=/usr/lib/coreelec/tee-loader stop' in service
     assert (system / 'usr/lib/coreelec/tee-loader').is_file()
-    assert len(list(system.rglob('88x2cs.ko'))) == 1
+    assert len(list(system.rglob('88x2bs.ko'))) == 1
+    assert not list(system.rglob('88x2cs.ko'))
+    assert (system / 'usr/lib/coreelec/jiefu-nu-wifi.sh').is_file()
+    assert (system / 'usr/lib/systemd/system/multi-user.target.wants/jiefu-nu-wifi.service').is_symlink()
     firmware = list(system.glob('usr/lib/kernel-overlays/*/lib/firmware/rtlbt/rtl8822cs_fw'))
     assert len(firmware) == 1 and sha256(firmware[0]) == FIRMWARE_SHA256
     rules = system / 'usr/lib/udev/rules.d'
@@ -76,7 +82,7 @@ def validate_system(system):
     validate_dtb(boot / 'device_trees' / (BOARD_ID + '.dtb'))
     assert BOARD_ID in (boot / 'update.sh').read_text()
     updater = system / 'usr/share/kodi/addons/service.coreelec.settings/resources/lib/s905x2_updates.pyc'
-    assert b'jiefu-channel/update.json' in updater.read_bytes()
+    assert b'jiefu-nu-channel/update.json' in updater.read_bytes()
     assert b'media-channel/update.json' not in updater.read_bytes()
     profile = json.loads((system / 'usr/share/jioyzen-media/profile.json').read_text())
     assert profile['board_id'] == BOARD_ID
