@@ -1,18 +1,15 @@
 name: S905X2-K media image
 on:
-  schedule:
-    # Sunday 03:00 Asia/Shanghai (Saturday 19:00 UTC).
-    - cron: '0 19 * * 6'
   workflow_dispatch:
     inputs:
       sync_upstream:
         description: Sync official CoreELEC into base, then base fixes into media branch
         type: boolean
-        default: true
+        default: false
       publish:
         description: Publish the validated media image and update its feed
         type: boolean
-        default: true
+        default: false
 permissions:
   contents: write
 concurrency:

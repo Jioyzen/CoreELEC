@@ -1,0 +1,99 @@
+name: SEI500 RTL8822CS media image
+on:
+  workflow_dispatch:
+    inputs:
+      validation_only:
+        description: Validate the SEI500 source and runner without compiling an image
+        type: boolean
+        default: false
+      sync_upstream:
+        description: Merge official coreelec-22 into SEI500 and push after image validation
+        type: boolean
+        default: false
+      publish:
+        description: Publish the validated image and update the existing SEI500 channel
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: s905x2-image
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: [self-hosted, Linux, X64, coreelec-s905x2]
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sei500-8822cs
+          fetch-depth: 0
+          clean: false
+      - name: Pin and validate SEI500 source
+        id: sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_UPSTREAM: ${{ inputs.sync_upstream }}
+          VALIDATION_ONLY: ${{ inputs.validation_only }}
+        run: |
+          set -euo pipefail
+          git config user.name 'S905X2 build bot'
+          git config user.email 's905x2-build@users.noreply.github.com'
+          if [ "$SYNC_UPSTREAM" = true ]; then
+            git fetch --no-tags https://github.com/CoreELEC/CoreELEC.git coreelec-22
+            if ! git merge --no-edit FETCH_HEAD; then
+              git merge --abort
+              echo '::error::Official coreelec-22 conflicts with the SEI500 branch.'
+              exit 1
+            fi
+          fi
+          test "$(id -u)" -ne 0
+          ./tools/s905x2/test.sh
+          python3 -m unittest discover -s tools/media/tests -p 'test_*.py'
+          sei_sha=$(git rev-parse HEAD)
+          echo "sei_sha=$sei_sha" >> "$GITHUB_OUTPUT"
+          if [ "$VALIDATION_ONLY" = true ]; then
+            exit 0
+          fi
+          state=$(mktemp -d "$RUNNER_TEMP/sei500-media.XXXXXX")
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && gh release download \
+              --repo "$GITHUB_REPOSITORY" --pattern build-manifest.json --output "$state/previous.json"; then
+            if python3 - "$state/previous.json" "$sei_sha" <<'PYCODE'
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as previous:
+              data = json.load(previous)
+          sys.exit(0 if data.get('edition') == 'media' and data.get('source_commit') == sys.argv[2] else 1)
+          PYCODE
+            then
+              exit 0
+            fi
+          fi
+          echo 'build=true' >> "$GITHUB_OUTPUT"
+      - name: Build and validate SEI500 media image
+        if: steps.sources.outputs.build == 'true'
+        env:
+          RELEASE_STATE: ${{ steps.sources.outputs.state }}
+        run: |
+          ./tools/media/build.sh
+          cp -a target/s905x2-media-release "$RELEASE_STATE/release"
+      - name: Preserve media image and validation reports
+        if: steps.sources.outputs.build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CE22-SEI500-8822CS
+          path: ${{ steps.sources.outputs.state }}/release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Update SEI500 source after successful build
+        if: steps.sources.outputs.build == 'true' && inputs.sync_upstream
+        env:
+          SEI_SHA: ${{ steps.sources.outputs.sei_sha }}
+        run: git push origin "$SEI_SHA:refs/heads/sei500-8822cs"
+      - name: Publish SEI500 media image
+        if: steps.sources.outputs.build == 'true' && (github.event_name == 'schedule' || inputs.publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_STATE: ${{ steps.sources.outputs.state }}
+        run: python3 tools/s905x2/publish_media.py --output "$RELEASE_STATE/release"
