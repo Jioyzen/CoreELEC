@@ -1,18 +1,16 @@
-> **构建策略更新（2026-11-07）：全仓库仅构建完整媒体版，停止普通适配版镜像构建。**
-> SEI500 使用本分支，另外两台杰夫盒子分别使用 `jiefu-bu-8822cs` 和 `jiefu-nu-8822bs`。
-> 下文普通版相关下载说明仅适用于历史版本。
+# S905X2 CoreELEC 22 NO 设备版
 
-# S905X2 CoreELEC 22 NO系统 修复版
+基于 [CoreELEC](https://github.com/CoreELEC/CoreELEC) 官方 `coreelec-22`，为以下三台 S905X2 盒子维护专用镜像。当前只构建完整媒体版，历史普通版可在 Releases 查找。
 
-基于 [CoreELEC](https://github.com/CoreELEC/CoreELEC) 官方 `coreelec-22` 分支，为电焊哥 **S905X2（RTL8822CS Wi-Fi）** CEBOX盒子制作的专用修复源码。
+| 设备 | 源码分支 | 镜像文件名标识 |
+| --- | --- | --- |
+| 电焊哥 SEI500 · S905X2-K · RTL8822CS · 支持杜比视界 | [`sei500-8822cs`](https://github.com/Jioyzen/CoreELEC/tree/sei500-8822cs) | `-MEDIA-S905X2-U212-2G-RTL8822CS` |
+| 杰夫与友 Jeff2021 · S905X2-BU · RTL8822CS · PI.4333 | [`jiefu-bu-8822cs`](https://github.com/Jioyzen/CoreELEC/tree/jiefu-bu-8822cs) | `CE22-Jiefu-` 加日期 |
+| 杰夫与友 Jeff2021 Box 2.0 · S905X2-NU · RTL8822BS · PI.4371 | [`jiefu-nu-8822bs`](https://github.com/Jioyzen/CoreELEC/tree/jiefu-nu-8822bs)（默认分支） | `CE22-Jiefu-NU-` |
 
-该盒子使用官方 Amlogic-no 出现启动交接花屏和 HDMI 4K60花屏、Wi-Fi 吞吐不足，以及部分 Dolby Vision Profile 7 FEL 影片 seek／续播色块、绿线等故障。
+镜像预置各自的设备树。请按板型和无线芯片选包，其他 S905X2 盒子的内存布局、无线配置和启动参数可能不同。
 
-需区分 dtb 板级修复和 coreelec 内核修复，基于 dtb 板极的修复只对使用通用 S905X2 dtb 文件的盒子有效，镜像默认内置修复版的s905x2通用版的dtb文件，如果使用其他dtb或其他s905x2专用dtb则板极修复不生效，但是内核级的修复仍然有效。修复是否生效，请具体看修复内容，应用的位置，有些故障是dtb和内核共同作用的，另外电焊哥的盒子硬件版本也较多，不保所有设备上修复有效。
-
-**不保证兼容所有 S905X2 盒子。** 同一 SoC 的不同板型可能使用不同内存、无线芯片和 framebuffer 地址。本项目不是 CoreELEC 官方发行版。
-
-[下载最新正式版本](https://github.com/Jioyzen/CoreELEC/releases/latest) · [全部版本](https://github.com/Jioyzen/CoreELEC/releases) · [构建记录](https://github.com/Jioyzen/CoreELEC/actions/workflows/s905x2-weekly.yml) · [详细技术说明](S905X2.md)
+[全部版本](https://github.com/Jioyzen/CoreELEC/releases) · [构建记录](https://github.com/Jioyzen/CoreELEC/actions)
 
 ## CoreELEC 的 Amlogic-NO（New Order）更新的内容
 有不少朋友问NO版本有哪些更新，与NG有啥区别，官方并没有统一的做总结，但是大致有以下区别：
@@ -24,39 +22,19 @@ CoreELEC 的 Amlogic-NO（New Order）相比 Amlogic-NG，属于一次底层平�
 4. 设备支持扩大：支持更新的 Amlogic SoC，同时淘汰部分老芯片。
 5. Kodi 22 与 FFmpeg 升级：媒体播放框架与解码组件更新。
 6. 插件兼容性变化：原先 NG 上的 32 位二进制插件不能直接沿用。
-7. 
 但是实际效果需要自测，不代表所有设备都能工作正常，我这台S905X2就是个例子，遇到的问题并不少。
 
-## 修复内容
+## 机型适配
 
-| 问题 | 修复方式 |
-|---|---|
-| HDMI 2160p50/60 花屏 | 修正专用 DTB 的 VPU 时钟档位，恢复 666.7MHz；没有通过降低分辨率规避 |
-| 启动显示交接花屏 | framebuffer 预留地址与实际 U-Boot 配置对齐：`0x7f800000`、8MiB |
-| SDIO 接口速率受限 | 专用 DTB 开启 SDR104 高速模式，使用对应控制器频率配置 |
-| RTL8822CS Wi-Fi 吞吐慢 | 源码构建适配 NO 内核的厂商驱动，启用 NAPI/GRO，调整省电参数；实测约 **97.05 → 578.76 Mbps**，不同网络环境速度会变化 |
-| 部分 DV P7 FEL 影片 seek 花屏、色块、绿线 | 修复增强层参考帧预解码与错误标记，在显示前成对跳过无效 BL/EL，保留有效旧帧配对 |
-| 从保存进度续播出现色块 | Kodi 缓存、补送增强层 VPS/SPS/PPS，冷起播有界暂存并按原顺序回放数据与 PTS |
-| 红外码表重新加载后遥控失效或内核崩溃 | 修复 meson IR 输入设备数组越界、重复计数与能力注册顺序 |
-| 电视/功放关闭时启动后 HDMI 有信号但黑屏 | 补齐专用 DTB 的视频路由控制器节点，使内核能切换到 HDMI 使用的编码器，恢复场同步 |
-| 移动红外遥控无法从关机状态唤醒 | 实验性的使用 mailbox 通道向 BL30 下发电源码实现关机唤醒，无需修改Bootloader，可在有BL锁设备上实现真正的关机唤醒 |
-| 电源指示灯运行时红色、关机后蓝色 | 修正专用 DTB 的 GPIOAO_11 LED 极性，运行时蓝色、关机后红色 |
+- **SEI500 · S905X2-K**：修复启动与 HDMI 4K60 花屏、红外重载和 RTL8822CS 吞吐，适配关机红外唤醒及电源指示灯。保留完整 DV/FEL 解码与合成，修复部分 P7 FEL 影片 seek 或续播后的色块和绿线。
+- **Jeff2021 · S905X2-BU**：适配显示交接、保留内存和 USB 控制器，修复 RTL8822CS 的 SDIO、蓝牙固件和遥控重复键策略。
+- **Jeff2021 Box 2.0 · S905X2-NU**：使用独立 DTB。修正板载 SDIO 的 CMD11 电压切换，启用 SDR104，加入带接收长度检查的 RTL8822BS 厂商驱动，加载失败时回退 rtw88。补齐电源管理寄存器，禁用空的外置 MDIO 端口。此前运行中的盒子应用这些修复后，重启实测 Wi-Fi 单流上传约 470 Mbps、下载约 438 Mbps。
 
-- 修复杜比视界seek花屏的同时，完整 DV/FEL 解码与合成保持启用，HDR 使用原有路径
-- S905X2专用 DTB 已作为镜像默认 `dtb.img`，内置已验证的 `dovi.ko`
-- 内核、媒体模块、Wi-Fi 驱动和 Kodi 从对应源码构建
-- 码镜像已由目标盒子实机确认：正常启动，HDMI、Wi-Fi、DV seek／绿线修复有效
+两台杰夫设备均沿用官方 CEC 默认配置，由官方加载器处理 TEE/DV 探测。SEI500 镜像内置对应的 `dovi.ko`。
 
-## 提供官方源码构建的镜像和包含皮肤等常用插件的开箱即用版本的镜像
-两个版本的镜像每周日自动合并上游代码，由Actions自动构建并发布，升级通道是独立的，互不干扰，可每周自动更新系统（没有特殊的修复情况下就是同步上游最新代码）。
+## 完整媒体版
 
-| 版本 | 文件名 | 内容 |
-| --- | --- | --- |
-| 普通版 | 后缀不含`MEDIA`| 基于官方源码构建，含系统、驱动及 Kodi 修复，不带含任何插件和优化 |
-| 完整版 | 后缀含`MEDIA`| 在上面基础上内置了皮肤、中文、天气卡片插件和openlist、cd2等服务程序，首次启动自动部署 |
-
-完整版首次启动在分区自动扩容完成后会重启进入插件、服务部署阶段，时间较长请耐心等待。
-如需写入emmc，可在部署完成后，ssh连接到coreelec，使用系统自带的ceemmc命令安装到盒子内，安装方式与官方一致，请参照官方说明。
+完整版首次启动会自动扩容、重启并部署插件和服务，可在屏幕上查看进度。
 
 ### 完整版功能特点
 
@@ -106,51 +84,33 @@ Alist、OpenList 和 CloudDrive2 的管理插件与主程序均包含在镜像�
 
 ## 首次刷写
 
-1. 在同一个 Release 中选择普通版（文件名不含 `-MEDIA-`）或完整版（含 `-MEDIA-`）的 `.img.gz`。
-2. 使用支持 gzip 镜像的刷写工具写入 U 盘或 SD 卡。
-3. 按盒子已有的外部 CoreELEC 启动方式启动，无需另选 DTB 或复制 `dovi.ko`。
-4. 普通版使用 CoreELEC 初始化；完整版离线部署皮肤、插件和服务程序，首次进入桌面提供一次性 Wi-Fi 向导。已有网络或无无线模块时跳过，后续断网或重启均不再弹出。
+1. 按上表选择对应设备的 `.img.gz`，用支持 gzip 镜像的工具写入 U 盘或 SD 卡。
+2. 按盒子已有的外置启动方式开机，镜像会使用自己的设备树。
+3. 等待首次启动完成扩容与离线部署，再配置网络和媒体来源。
 
-完整版建议使用至少 4GB 的介质，系统分区 1GB；JellyCon 默认禁用，Alist / OpenList / CloudDrive2 默认不启动。个人媒体来源、服务器账号和 API 密钥仍需自行配置。
+建议使用至少 4GB 的介质，系统分区为 1GB。个人服务器账号与 API 密钥需自行配置。
 
 ## 升级与自动更新
 
-- **`.img.gz` 是刷机镜像，`.tar` 是升级包。**
-- 普通版与完整版应使用各自的 `.tar`；跨版本类型请重新刷写新介质，避免系统分区大小和部署差异。
-- 手动升级：将本项目 `.tar` 复制到 `/storage/.update/`（或 SMB 的 `Update` 共享），然后重启。
-- 本分支升级保留 `/storage` 中的设置、插件和媒体库，并继续使用修复后的专用 DTB。
-- 目标盒子上官方 **CoreELEC 22 Amlogic-no / aarch64** 可以通过本项目 `.tar` 迁移；升级脚本会选择专用 DTB。不要用于 Amlogic-ng / 4.9 或不匹配的硬件。
-- 首版尚未包含更新源，需要手动安装带自动更新功能的新 `.tar` 一次，之后无需重复配置更新地址。
+- `.img.gz` 用于首次刷写，`.tar` 用于同机型升级。已有匹配机型的媒体版可将 `.tar` 复制到 `/storage/.update/`（或 SMB 的 `Update` 共享），然后重启。换机型或从历史普通版迁移时使用专用启动镜像。
+- 在 **CoreELEC 设置 → 更新** 可配置手动检查或自动下载。更新程序校验设备、版本、文件大小和 SHA-256，下载后在重启时安装。
+- SEI500、BU 和 NU 分别使用 `media-channel`、`jiefu-channel` 和 `jiefu-nu-channel` 的 `update.json`。通道发布后才能在设置里看到更新，也可以下载对应机型的 Release 升级包。
+- 已部署过临时修复的设备，升级前备份配置，并清理会覆盖镜像配置的旧无线替换服务、`LD_PRELOAD` 和 DTB 覆盖项。
 
-新镜像的 **CoreELEC 设置 → 更新 → 检查更新** 读取本仓库最新正式 Release。设置为“自动”时，在未播放视频的检查周期中后台下载，校验文件大小和 SHA256 后暂存；可接受提示重启，或在下次正常重启时安装。不会在后台强制重启。设置为“手动”时，可检查、选择和确认下载。
+## 构建与发布
 
-更新源为 `https://github.com/Jioyzen/CoreELEC/releases/latest/download/update.json`。更新源不可用、下载不完整或校验失败时，不安装，也不自动回退到官方更新源，稍后可重试。自动检查不会将相同或更旧的构建当作新版本。
+在装好 CoreELEC 构建依赖的 Ubuntu 24.04 x86_64 主机上，以普通用户检出对应分支后执行。
 
-完整版继续使用 `https://github.com/Jioyzen/CoreELEC/releases/download/media-channel/update.json`。
-两种索引指向同一个正式 Release 中各自的升级包，普通版和完整版保持独立通道；发布目录中的 `media-update.json` 是完整版索引的副本。
+| 源码分支 | 构建命令 | 默认产物目录 |
+| --- | --- | --- |
+| `sei500-8822cs` | `./tools/media/build.sh` | `target/s905x2-media-release/` |
+| `jiefu-bu-8822cs` | `./tools/jiefu/build.sh` | `target/jiefu/jiefu-release/` |
+| `jiefu-nu-8822bs` | `./tools/jiefu/build.sh` | `target/jiefu-nu/jiefu-release/` |
 
-如果以前安装过运行时实验补丁，升级会保留这些文件：应清理旧 Kodi `LD_PRELOAD` 配置、无线驱动替换服务及不适用的 `/flash/dtb.xml` 覆盖项，避免覆盖本镜像原生修复。私人配置先备份。干净刷写的新镜像不需要这些步骤。
+全部使用 `Amlogic-ce / Amlogic-no / aarch64`。Actions 使用自托管 runner，手动构建默认上传校验后的产物，显式启用 `publish` 才发布。SEI500 的周任务使用设备分支的已有源码。上游同步是独立的手动选项，当前构建基于现有提交。
 
-## 自动构建与发布
-
-**SEI500 RTL8822CS media image** 每周日北京时间 03:00 构建 SEI500 已维护的源码。源码与当前正式发行版相同时跳过。手动触发默认只保留构建产物，可单独启用发布或同步上游。
-
-手动启用同步时，工作流直接从官方 CoreELEC/CoreELEC 获取 coreelec-22，合并到 SEI500 源码。合并、构建和镜像校验通过后才推送设备分支。自动或手动发布均继续使用现有 media-channel。
-
-当前使用本机自托管 runner，保留工具链和编译缓存：**GitHub 云端定时派发任务，本机领取、构建并上传**。构建机需开机、联网、不休眠且 runner 服务正常，无需浏览器保持登录。fork 本仓库不会获得本项目的 runner，需要自行配置标签 `coreelec-s905x2`。
-
-## 从源码构建
-
-在安装了 CoreELEC 构建依赖的 Ubuntu 24.04 x86_64 环境中，以普通用户执行：
-
-```sh
-git clone -b sei500-8822cs https://github.com/Jioyzen/CoreELEC.git
-cd CoreELEC
-./tools/media/build.sh
-```
-
-使用 `PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 S905X2_BOARD=yes` 调用官方构建流程。产物在 `target/s905x2-release/`。源码位置、构建并发、缓存设置及修复细节见 [S905X2.md](S905X2.md)。
+三条设备分支使用同一份 README。从默认分支维护内容，更新后将 README 同步至其余两条设备分支。
 
 ## 项目来源与许可
 
-本项目 fork 自 [CoreELEC](https://github.com/CoreELEC/CoreELEC)，CoreELEC 基于 LibreELEC。原项目及第三方组件的版权和许可证保持有效；本项目补丁按对应组件许可证发布。内置 Amlogic `dovi.ko` 保留其原有 AML 许可信息，文件校验值记录在板型 manifest 中。
+本项目 fork 自 [CoreELEC](https://github.com/CoreELEC/CoreELEC)，CoreELEC 基于 LibreELEC。原项目及第三方组件的版权和许可证保持有效；本项目补丁按对应组件许可证发布。SEI500 镜像内置的 Amlogic `dovi.ko` 保留其原有 AML 许可信息，文件校验值记录在板型 manifest 中。
