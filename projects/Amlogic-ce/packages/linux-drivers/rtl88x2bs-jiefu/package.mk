@@ -13,7 +13,9 @@ PKG_IS_KERNEL_PKG="yes"
 PKG_TOOLCHAIN="manual"
 
 make_target() {
-  kernel_make -C "$(kernel_path)" M="${PKG_BUILD}" KSRC="$(kernel_path)" modules
+  # CoreELEC 5.15 carries the newer cfg80211 MLD API.
+  kernel_make -C "$(kernel_path)" M="${PKG_BUILD}" KSRC="$(kernel_path)" \
+    src="${PKG_BUILD}" CONFIG_RTL8822BS=m USER_EXTRA_CFLAGS=-DCONFIG_MLD_KERNEL_PATCH modules
 }
 
 makeinstall_target() {
