@@ -1,7 +1,7 @@
 # Jiefu / SEI Jeff2021：CoreELEC 22 NO
 
-本分支 `jiefu-s905x2-no` 专门维护已修复的 **S905X2 / 2GB / RTL8822CS**
-盒子，基于 `s905x2-media-edition` 的提交
+本分支 `jiefu-bu-8822cs` 专门维护已修复的 **S905X2 / 2GB / RTL8822CS**
+盒子，基于 `sei500-8822cs` 的提交
 `483b949b0bde493cc50e88e46460d93b4e338d40`，保留离线媒体软件、中文界面及网络向导。
 另一台具备 Dolby Vision 能力的 S905X2-K 继续使用原有分支。
 
@@ -10,9 +10,9 @@
 使用同一仓库的长期板级分支，便于追踪共同历史、审查差异和挑选上游修复。
 当前仅有少量板级差异，无需另建仓库复制整套构建系统。
 
-- `coreelec-22`：上游来源。
-- `s905x2-no-fixes` / `s905x2-media-edition`：原有 K 盒子及其发布流程。
-- `jiefu-s905x2-no`：本机型的源码、手动构建和独立产物。
+- 官方 `CoreELEC/CoreELEC` 的 `coreelec-22`：上游来源。
+- `sei500-8822cs`：原有 K 盒子及其发布流程。
+- `jiefu-bu-8822cs`：本机型的源码、手动构建和独立产物。
 
 维护时先在本分支挑选适用的公共修复，或在临时集成分支合并上游并审查冲突，
 再执行本分支测试。涉及时钟绑定、USB PHY、显示预留内存、驱动及固件的更新，
@@ -100,11 +100,11 @@ BUILD_SUFFIX=jiefu
 ## GitHub Actions、产物和升级
 
 本分支保留已注册的工作流路径 `.github/workflows/s905x2-weekly.yml`，内容改为
-**Jiefu S905X2 NO media image (manual)**，只接受此分支的手动触发。
+**Jiefu S905X2-BU media image (manual)**，只接受此分支的手动触发。
 继续使用仓库已有标签 `coreelec-s905x2` 的自托管 Linux X64 runner。
 
 ```bash
-gh workflow run s905x2-weekly.yml --ref jiefu-s905x2-no
+gh workflow run s905x2-weekly.yml --ref jiefu-bu-8822cs
 ```
 
 工作流没有定时同步或分支推送；通过后上传保留 14 天的构建 artifact。
@@ -135,7 +135,7 @@ gh workflow run s905x2-weekly.yml --ref jiefu-s905x2-no
 验证 runner 连接而不编译完整镜像，可执行：
 
 ```bash
-gh workflow run s905x2-weekly.yml --ref jiefu-s905x2-no -f validation_only=true
+gh workflow run s905x2-weekly.yml --ref jiefu-bu-8822cs -f validation_only=true
 ```
 
 本机 runner 位于 `/home/zeng/actions-runner`，注册名称 `s905x2-persistent-builder`，
@@ -180,8 +180,8 @@ SDIO 频率与本机硬件稳定性有关，USB 则有明确共享 PHY 初始化
 蓝牙 HCI 超时和 NFS 规则/程序路径失败有单独日志及对照结果，不能由 DTB 单独解决，
 因此保留相应的小范围固件映射和打包兼容修复。
 
-全仓库停止普通适配版构建，仅维护 K 与 jiefu 各自的完整媒体构建；
-普通分支可继续作为公共源码维护来源，但不再产出普通镜像。
+全仓库停止普通适配版构建，分别维护 SEI500、Jiefu BU 和 Jiefu NU 的设备镜像；
+设备分支各自跟踪官方 CoreELEC/CoreELEC 的 coreelec-22。
 
 ## 恢复官方默认值的实机对照结果（2026-11-07）
 
@@ -215,7 +215,7 @@ SDIO 频率与本机硬件稳定性有关，USB 则有明确共享 PHY 初始化
 ## 固定源码构建并发布
 
 ```bash
-gh workflow run s905x2-weekly.yml --ref jiefu-s905x2-no \
+gh workflow run s905x2-weekly.yml --ref jiefu-bu-8822cs \
   -f validation_only=false -f publish=true
 ```
 
