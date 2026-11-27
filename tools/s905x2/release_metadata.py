@@ -28,7 +28,7 @@ def release_notes(revision):
 - 修正本机型电源指示灯极性：运行时蓝灯，关机待机时红灯。
 - 内置本仓库自动更新源，支持检查新正式版本、下载并校验升级包；每周自动同步上游代码、构建和发布更新。
 - 默认使用修复后的专用 DTB，内置已验证的 `dovi.ko`；适配机型刷写后无需手动选择 DTB 或复制模块即可启动。
-- 其他修复详见 [commits 提交记录](https://github.com/Jioyzen/CoreELEC/commits/s905x2-no-fixes)。
+- 其他修复详见 [commits 提交记录](https://github.com/Jioyzen/CoreELEC/commits/sei500-8822cs)。
 - 修复红外码表重新加载时的输入设备数组越界、重复计数和注册顺序问题，避免遥控失效及潜在内核崩溃。
 
 ## 下载与升级
@@ -37,7 +37,7 @@ def release_notes(revision):
 - **`.tar`**：系统升级包，适用于普通修复版升级；同一适配盒子的官方 **CoreELEC 22 Amlogic-no / aarch64** 也可迁移至本修复版本。复制到 `/storage/.update/` 后重启，保留用户配置，并使用本镜像的专用 DTB；不适用于 Amlogic-ng 跨架构升级。
 - 普通版与完整版使用独立更新通道，不能互相直接升级；跨版请重新刷写介质。
 - 从首版尚未内置更新源的镜像迁移，需要手动安装本次升级包一次，之后即可使用系统“检查更新”。
-- 使用过旧运行时补丁的系统，应清理残留的 `LD_PRELOAD`、无线驱动替换服务和 DTB 覆盖配置；详见 [仓库文档](https://github.com/Jioyzen/CoreELEC/blob/s905x2-no-fixes/S905X2.md)。
+- 使用过旧运行时补丁的系统，应清理残留的 `LD_PRELOAD`、无线驱动替换服务和 DTB 覆盖配置；详见 [仓库文档](https://github.com/Jioyzen/CoreELEC/blob/sei500-8822cs/S905X2.md)。
 - `SHA256SUMS` 提供产物校验，`build-manifest.json` 记录源码版本，`update.json` 供普通版系统更新程序使用。
 
 ## 每周构建

@@ -1,5 +1,5 @@
 > **构建策略更新（2026-11-07）：全仓库仅构建完整媒体版，停止普通适配版镜像构建。**
-> K 机型使用 `s905x2-media-edition`，jiefu 使用 `jiefu-s905x2-no`，两者分开维护。
+> SEI500 使用本分支，另外两台杰夫盒子分别使用 `jiefu-bu-8822cs` 和 `jiefu-nu-8822bs`。
 > 下文普通版相关下载说明仅适用于历史版本。
 
 # S905X2 CoreELEC 22 NO系统 修复版
@@ -133,11 +133,9 @@ Alist、OpenList 和 CloudDrive2 的管理插件与主程序均包含在镜像�
 
 ## 自动构建与发布
 
-统一工作流为 **S905X2 ordinary and complete images**。普通版源码保留在 `s905x2-no-fixes`，完整版保留在 `s905x2-media-edition`；不将完整版内容合入普通版。一次运行固定两边提交，依次构建并检查两套镜像，避免共用缓存时互相覆盖产物。
+**SEI500 RTL8822CS media image** 每周日北京时间 03:00 构建 SEI500 已维护的源码。源码与当前正式发行版相同时跳过。手动触发默认只保留构建产物，可单独启用发布或同步上游。
 
-每周日北京时间 **03:00** 自动同步官方 `coreelec-22` 到普通版，再将普通版修复合入完整版，仅构建并发布完整版镜像；媒体源码无变化时跳过。手动运行默认勾选 `sync_upstream` 和 `publish`，也可取消同步来重现固定源码，或取消发布仅保存测试产物。
-
-两边的合并和预检均通过后才原子推送两个分支，任一合并冲突或预检失败即停止，不推送分支、不发布镜像。补丁失效、任一版本编译或镜像检查失败时也不发布，上一版继续可下载。一次正式 Release 包含两套 `.img.gz` 与 `.tar`、独立索引、验证报告和总校验表。上传至草稿后再次核对 GitHub 返回的文件大小和 SHA256，再公开并设为 Latest，最后更新完整版通道。自动检查通过不等于每次都经过整镜像实机回归。
+手动启用同步时，工作流直接从官方 CoreELEC/CoreELEC 获取 coreelec-22，合并到 SEI500 源码。合并、构建和镜像校验通过后才推送设备分支。自动或手动发布均继续使用现有 media-channel。
 
 当前使用本机自托管 runner，保留工具链和编译缓存：**GitHub 云端定时派发任务，本机领取、构建并上传**。构建机需开机、联网、不休眠且 runner 服务正常，无需浏览器保持登录。fork 本仓库不会获得本项目的 runner，需要自行配置标签 `coreelec-s905x2`。
 
@@ -146,9 +144,9 @@ Alist、OpenList 和 CloudDrive2 的管理插件与主程序均包含在镜像�
 在安装了 CoreELEC 构建依赖的 Ubuntu 24.04 x86_64 环境中，以普通用户执行：
 
 ```sh
-git clone -b s905x2-no-fixes https://github.com/Jioyzen/CoreELEC.git
+git clone -b sei500-8822cs https://github.com/Jioyzen/CoreELEC.git
 cd CoreELEC
-./tools/s905x2/build.sh
+./tools/media/build.sh
 ```
 
 使用 `PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 S905X2_BOARD=yes` 调用官方构建流程。产物在 `target/s905x2-release/`。源码位置、构建并发、缓存设置及修复细节见 [S905X2.md](S905X2.md)。
