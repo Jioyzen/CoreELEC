@@ -28,7 +28,7 @@ CoreELEC 的 Amlogic-NO（New Order）相比 Amlogic-NG，属于一次底层平�
 
 - **SEI500 · S905X2-K**：修复启动与 HDMI 4K60 花屏、红外重载和 RTL8822CS 吞吐，适配关机红外唤醒及电源指示灯。保留完整 DV/FEL 解码与合成，修复部分 P7 FEL 影片 seek 或续播后的色块和绿线。
 - **Jeff2021 · S905X2-BU**：适配显示交接、保留内存和 USB 控制器，修复 RTL8822CS 的 SDIO、蓝牙固件和遥控重复键策略。
-- **Jeff2021 Box 2.0 · S905X2-NU**：使用独立 DTB。修正板载 SDIO 的 CMD11 电压切换，启用 SDR104，加入带接收长度检查的 RTL8822BS 厂商驱动，加载失败时回退 rtw88。补齐电源管理寄存器，禁用空的外置 MDIO 端口。此前运行中的盒子应用这些修复后，重启实测 Wi-Fi 单流上传约 470 Mbps、下载约 438 Mbps。
+- **Jeff2021 Box 2.0 · S905X2-NU**：使用独立 DTB。修正板载 SDIO 的 CMD11 电压切换，启用 SDR104，按 RTL8822BS 的 SDIO ID 自动加载带接收长度检查的厂商驱动，由网卡提供 MAC。补齐电源管理寄存器，禁用空的外置 MDIO 端口。此前运行中的盒子应用这些修复后，重启实测 Wi-Fi 单流上传约 470 Mbps、下载约 438 Mbps。
 
 两台杰夫设备均沿用官方 CEC 默认配置，由官方加载器处理 TEE/DV 探测。SEI500 镜像内置对应的 `dovi.ko`。
 
