@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Validate the board contract in compiled DTBs and extracted SYSTEM images."""
 import hashlib
+from fnmatch import fnmatchcase
 import json
 import pathlib
 import subprocess
@@ -67,8 +68,17 @@ def validate_system(system):
     assert (system / 'usr/lib/coreelec/tee-loader').is_file()
     assert len(list(system.rglob('88x2bs.ko'))) == 1
     assert not list(system.rglob('88x2cs.ko'))
-    assert (system / 'usr/lib/coreelec/jiefu-nu-wifi.sh').is_file()
-    assert (system / 'usr/lib/systemd/system/multi-user.target.wants/jiefu-nu-wifi.service').is_symlink()
+    assert not list(system.rglob('rtw_8822bs.ko'))
+    alias_files = list(system.glob('usr/lib/kernel-overlays/base/lib/modules/*/modules.alias'))
+    assert len(alias_files) == 1
+    drivers = set()
+    for line in alias_files[0].read_text().splitlines():
+        fields = line.split()
+        if len(fields) == 3 and fields[0] == 'alias' and fnmatchcase('sdio:c00v024CdB822', fields[1]):
+            drivers.add(fields[2])
+    assert drivers == {'88x2bs'}, f'Unexpected RTL8822BS SDIO drivers: {drivers}'
+    config = (system / 'usr/lib/modprobe.d/jiefu-wifi.conf').read_text()
+    assert 'rtw_initmac' not in config and 'blacklist' not in config
     firmware = list(system.glob('usr/lib/kernel-overlays/*/lib/firmware/rtlbt/rtl8822cs_fw'))
     assert len(firmware) == 1 and sha256(firmware[0]) == FIRMWARE_SHA256
     rules = system / 'usr/lib/udev/rules.d'

@@ -25,10 +25,4 @@ makeinstall_target() {
       ${INSTALL}/usr/lib/systemd/system/kodi.service.d/
     cp ${PKG_DIR}/sources/99-remote-repeat-policy.rules ${INSTALL}/usr/lib/udev/rules.d/
     install -m 0755 ${PKG_DIR}/sources/evrepeat-policy.sh ${INSTALL}/usr/lib/coreelec/
-    install -m 0755 "${PKG_DIR}/sources/jiefu-nu-wifi.sh" "${INSTALL}/usr/lib/coreelec/"
-    install -Dm644 "${PKG_DIR}/sources/jiefu-nu-wifi.service" "${INSTALL}/usr/lib/systemd/system/jiefu-nu-wifi.service"
-}
-
-post_install() {
-  enable_service jiefu-nu-wifi.service
 }

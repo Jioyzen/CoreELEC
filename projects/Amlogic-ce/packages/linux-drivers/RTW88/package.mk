@@ -13,6 +13,7 @@ PKG_NEED_UNPACK="${LINUX_DEPENDS}"
 PKG_LONGDESC="Latest Realtek WiFi 5 Codes on Linux"
 PKG_IS_KERNEL_PKG="yes"
 PKG_TOOLCHAIN="manual"
+PKG_STAMP="${JIEFU_BOARD}"
 
 make_target() {
   kernel_make -C ${PKG_BUILD} \
@@ -21,6 +22,13 @@ make_target() {
 }
 
 makeinstall_target() {
-  mkdir -p ${INSTALL}/$(get_full_module_dir)/${PKG_NAME}
-    find ${PKG_BUILD}/ -name \*.ko -not -path '*/\.*' -exec cp {} ${INSTALL}/$(get_full_module_dir)/${PKG_NAME} \;
+  local module_dir="${INSTALL}/$(get_full_module_dir)/${PKG_NAME}"
+  set --
+  if [ "${JIEFU_BOARD}" = yes ]; then
+    # The NU image uses the vendor driver for the same SDIO modalias.
+    set -- '!' -name rtw_8822bs.ko
+  fi
+  mkdir -p "${module_dir}"
+  find "${PKG_BUILD}" -name '*.ko' -not -path '*/.*' "$@" \
+    -exec cp -t "${module_dir}" {} +
 }

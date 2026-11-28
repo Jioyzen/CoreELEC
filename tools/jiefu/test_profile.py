@@ -96,7 +96,31 @@ case " $ADDITIONAL_PACKAGES " in *" jioyzen-media "*) ;; *) exit 1 ;; esac
             self.assertFalse(manifest['dolby_vision'])
             self.assertFalse(list(path.rglob('dovi*')))
             self.assertTrue((path / 'usr/lib/coreelec/evrepeat-policy.sh').is_file())
-            self.assertTrue((path / 'usr/lib/coreelec/jiefu-nu-wifi.sh').is_file())
+            wifi = (path / 'usr/lib/modprobe.d/jiefu-wifi.conf').read_text()
+            self.assertIn('options 88x2bs', wifi)
+            self.assertNotIn('rtw_initmac', wifi)
+            self.assertNotIn('blacklist', wifi)
+
+    def test_rtw88_install_excludes_only_the_replaced_sdio_driver(self):
+        package = ROOT / 'projects/Amlogic-ce/packages/linux-drivers/RTW88'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            source = root / 'modules'
+            source.mkdir()
+            names = {'rtw_8822bs.ko', 'rtw_8822cs.ko', 'rtw_core.ko', 'rtw_sdio.ko'}
+            for name in names:
+                (source / name).touch()
+            for flag in ('yes', 'no'):
+                with self.subTest(jiefu=flag):
+                    target = root / flag
+                    self.run_bash('''
+PKG_BUILD="$2"; INSTALL="$3"; JIEFU_BOARD="$4"
+get_full_module_dir() { echo lib/modules; }
+. "$1/package.mk"
+makeinstall_target
+''', package, source, target, flag)
+                    expected = names - {'rtw_8822bs.ko'} if flag == 'yes' else names
+                    self.assertEqual({p.name for p in target.rglob('*.ko')}, expected)
 
     def test_official_tee_and_dv_loader_are_unchanged(self):
         package = ROOT / 'projects/Amlogic-ce/packages/linux-drivers/amlogic/opentee_linuxdriver'
