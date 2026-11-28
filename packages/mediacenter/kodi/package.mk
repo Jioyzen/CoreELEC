@@ -3,8 +3,8 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="kodi"
-PKG_VERSION="e4b62810b1f38662ee343b4966ea0c44a05fbf2d"
-PKG_SHA256="1bc14e62c68cd31d7a90b29313826105e9a7ed6d533be3a2ee64d6a502f79968"
+PKG_VERSION="65c7e7899148c26c07e4b206d1b8269f886bb2a8"
+PKG_SHA256="cce12114318181fc4ce92e6d3b3c7e12c8b7694318d803c97f237cfefa980738"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="http://www.kodi.tv"
 PKG_URL="https://github.com/xbmc/xbmc/archive/${PKG_VERSION}.tar.gz"
@@ -438,6 +438,10 @@ post_makeinstall_target() {
     mkdir -p ${INSTALL}/usr/lib/udev/rules.d/
     cp ${PKG_DIR}/config/70-libinput-ignore-power-button.rules ${INSTALL}/usr/lib/udev/rules.d/
   fi
+
+  # install well-known XDG user directories config file
+  mkdir -p ${INSTALL}/usr/config
+  cp ${PKG_DIR}/config/user-dirs.dirs ${INSTALL}/usr/config
 
   # update addon manifest
   ADDON_MANIFEST=${INSTALL}/usr/share/kodi/system/addon-manifest.xml

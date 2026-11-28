@@ -2,9 +2,9 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="oscam"
-PKG_VERSION="11968"
-PKG_SHA256="4ba32fe602fdda9150495dd397c4663de94c63345e981291e4e4d5ada5a1a09f"
-PKG_REV="12"
+PKG_VERSION="11991"
+PKG_SHA256="106123df42def19dcc59f95c21f3956b09270724d2543244ac8f21e830d1401c"
+PKG_REV="1"
 PKG_ARCH="any"
 PKG_LICENSE="GPL-3.0-only"
 PKG_SITE="https://git.streamboard.tv/common/oscam/-/wikis"
