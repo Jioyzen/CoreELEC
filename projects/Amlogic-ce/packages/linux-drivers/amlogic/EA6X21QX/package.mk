@@ -15,9 +15,9 @@ PKG_IS_KERNEL_PKG="yes"
 PKG_TOOLCHAIN="manual"
 
 make_target() {
-	# create version file or build can fail sometimes
-	perl -s ${PKG_BUILD}/drivers/skwifi/genver.pl \
-	        ${PKG_BUILD}/drivers/skwifi/version.h
+  # create version file or build can fail sometimes
+  perl -s ${PKG_BUILD}/drivers/skwifi/genver.pl \
+    ${PKG_BUILD}/drivers/skwifi/version.h
 
   kernel_make -C ${PKG_BUILD} \
     M=${PKG_BUILD} \

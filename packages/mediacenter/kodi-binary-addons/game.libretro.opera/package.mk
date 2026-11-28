@@ -2,8 +2,8 @@
 # Copyright (C) 2021-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="game.libretro.opera"
-PKG_VERSION="1.0.0.52-Omega"
-PKG_SHA256="c7561ae21353ea2297083b0eb0fcd626184fc560fe220e1f6513d1a2965c4dfd"
+PKG_VERSION="1.0.0.64-Piers"
+PKG_SHA256="6d4c6d1b7cabdc770a361768ec6372b06318f8af8596b2512d171f70368ec121"
 PKG_REV="1"
 PKG_ARCH="any"
 PKG_LICENSE="LicenseRef-FreeDO"

@@ -4,7 +4,7 @@
 # Copyright (C) 2022-present Team CoreELEC (https://coreelec.tv)
 
 PKG_NAME="kodi"
-PKG_VERSION="4336ed67d7468c5df39842ca084f21bfea5b70e6"
+PKG_VERSION="99db2a21a482d79f8cefaf9725823550b728cdbf"
 PKG_SHA256=""
 PKG_LICENSE="GPL"
 PKG_SITE="http://www.kodi.tv"
@@ -371,6 +371,7 @@ post_makeinstall_target() {
   cp ${PKG_DIR}/scripts/kodi-config ${INSTALL}/usr/lib/kodi
   cp ${PKG_DIR}/scripts/kodi-after ${INSTALL}/usr/lib/kodi
   cp ${PKG_DIR}/scripts/kodi-safe-mode ${INSTALL}/usr/lib/kodi
+  cp ${PKG_DIR}/scripts/kodi-waitonnetwork ${INSTALL}/usr/lib/kodi
   cp ${PKG_DIR}/scripts/kodi.sh ${INSTALL}/usr/lib/kodi
 
   # Configure safe mode triggers - default 5 restarts within 900 seconds/15 minutes
@@ -441,9 +442,6 @@ post_makeinstall_target() {
   ${PKG_DIR}/scripts/xml_merge.py ${PKG_DIR}/config/appliance.xml \
                                   ${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/kodi/appliance.xml \
                                   >${INSTALL}/usr/share/kodi/system/settings/appliance.xml
-
-  mkdir -p ${INSTALL}/usr/cache/coreelec
-  cp ${PKG_DIR}/config/network_wait ${INSTALL}/usr/cache/coreelec
 
   # update addon manifest
   ADDON_MANIFEST=${INSTALL}/usr/share/kodi/system/addon-manifest.xml

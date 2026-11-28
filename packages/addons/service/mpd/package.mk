@@ -3,9 +3,9 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="mpd"
-PKG_VERSION="0.24.18"
-PKG_SHA256="afe8fddbdbefc7b3e7ee721fd0dd4e2276f29e40fe7e3c573daf5123b444578f"
-PKG_REV="19"
+PKG_VERSION="0.24.20"
+PKG_SHA256="a1e12f22f1938bd9241aff6e2a925917357a494d143acc32f8dae5373e43c2b9"
+PKG_REV="1"
 PKG_ARCH="any"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://www.musicpd.org"
