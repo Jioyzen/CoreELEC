@@ -84,8 +84,7 @@ def collect():
     # Collect into a staging directory; failed checks never look like a release.
     with tempfile.TemporaryDirectory(prefix='.jiefu-release-', dir=target) as staging:
         stage = pathlib.Path(staging)
-        stamp = version.rsplit('_', 1)[1]
-        name = 'CE22-Jiefu-NU-' + stamp[:8] + '-' + stamp[8:]
+        name = 'Jiefu-NU'
         shutil.copy2(image, stage / (name + '.img.gz'))
         package = stage / (name + '.tar')
         shutil.copy2(update, package)
@@ -106,10 +105,9 @@ def collect():
                         hardware_tested_for_this_build=False,
                         image_validation='passed', media_offline_validation='passed')
         (stage / 'build-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-        report = json.loads((stage / 'offline-image-validation.json').read_text())
         notes = (ROOT / 'tools/jiefu/RELEASE-NOTES.md').read_text(encoding='utf-8')
         (stage / 'RELEASE-NOTES.md').write_text(
-            notes.format(addon_count=report['addon_count'], revision=revision), encoding='utf-8')
+            notes, encoding='utf-8')
         (stage / 'SHA256SUMS').write_text(''.join(
             sha256(p) + '  ' + p.name + '\n' for p in sorted(stage.iterdir()) if p.is_file()))
         if out.exists():

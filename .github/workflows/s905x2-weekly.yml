@@ -1,61 +1,54 @@
-name: Jiefu S905X2-NU media image (manual)
+name: 构建并发布海报墙版
 on:
+  schedule:
+    - cron: '0 19 * * 6'
   workflow_dispatch:
     inputs:
-      validation_only:
-        description: Check local runner and board configuration without compiling an image
-        type: boolean
-        default: false
-      publish:
-        description: Publish verified artifacts as a Jiefu prerelease (no upstream merge)
+      sync_upstream:
+        description: 合并官方 CoreELEC coreelec-22
         type: boolean
         default: false
 permissions:
-  contents: read
-# Serialize with the other builds on the same self-hosted machine.
+  contents: write
 concurrency:
   group: s905x2-image
   cancel-in-progress: false
 jobs:
-  build:
-    permissions:
-      contents: write
+  release:
     if: github.ref == 'refs/heads/jiefu-nu-8822bs'
-    runs-on: [self-hosted, Linux, X64, coreelec-s905x2, jiefu]
-    timeout-minutes: 1440
+    runs-on: [self-hosted, Linux, X64, coreelec-s905x2]
+    timeout-minutes: 720
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          fetch-depth: 0
           clean: false
-      - name: Validate local build host and media profile
+      - name: 构建三个机型
+        id: build
+        env:
+          SYNC_UPSTREAM: ${{ github.event_name == 'schedule' || inputs.sync_upstream }}
         run: |
-          hostname
+          set -euo pipefail
           test "$(id -u)" -ne 0
-          . tools/jiefu/env.sh
-          ./tools/jiefu/test.sh
-          ./scripts/checkdeps
-          ./tools/viewplan jiefu-board
-      - name: Build and verify Jiefu only
-        if: ${{ !inputs.validation_only }}
-        id: image
-        run: |
-          . tools/jiefu/env.sh
-          ./tools/jiefu/build.sh
-          echo "release_dir=${TARGET_DIR}/jiefu-release" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
-        if: ${{ !inputs.validation_only }}
-        with:
-          name: CE22-Jiefu-NU-${{ github.run_number }}
-          path: ${{ steps.image.outputs.release_dir }}/
-          if-no-files-found: error
-          retention-days: 14
-      - name: Publish validated Jiefu prerelease
-        if: ${{ !inputs.validation_only && inputs.publish }}
+          python3 -m unittest discover -s tools/poster-release
+          state=$(mktemp -d "$RUNNER_TEMP/s905x2-poster.XXXXXX")
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          cp -a tools/poster-release "$state/tools"
+          "$state/tools/build.sh" "$state"
+      - name: 校验镜像与升级通道
+        env:
+          STATE: ${{ steps.build.outputs.state }}
+        run: python3 "$STATE/tools/publish.py" prepare "$STATE"
+      - name: 发布 Latest 并更新三个通道
         env:
           GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.build.outputs.state }}
+        run: python3 "$STATE/tools/publish.py" publish "$STATE"
+      - name: 清理运行临时目录
+        if: always() && steps.build.outputs.state != ''
+        env:
+          STATE: ${{ steps.build.outputs.state }}
         run: |
-          python3 tools/jiefu/publish.py \
-            --output "${{ steps.image.outputs.release_dir }}" \
-            --expected-commit "$GITHUB_SHA"
-# This branch never merges upstream or updates shared/stable update feeds.
+          case "$STATE" in
+            "$RUNNER_TEMP"/s905x2-poster.*) rm -rf -- "$STATE" ;;
+          esac

@@ -20,7 +20,7 @@ spec.loader.exec_module(updates)
 
 
 def feed():
-    name = 'CE22-Jiefu-NU-20261101-073014.tar'
+    name = 'Jiefu-NU.tar'
     return {'schema': 1, 'edition': 'jiefu-nu-media', 'board_id': BOARD_ID,
             'architecture': 'Amlogic-no.aarch64', 'version': '22.0-Piers_devel_20261101073014',
             'build_id': 'a' * 40, 'artifact': {'name': name, 'size': 100,
