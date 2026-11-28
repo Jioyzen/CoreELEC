@@ -32,8 +32,7 @@ def validate_feed(data, architecture=ARCHITECTURE):
         raise ValueError('Update belongs to another edition')
     artifact = data['artifact']
     name = artifact['name']
-    stamp = data['version'].rsplit('_', 1)[1]
-    expected = 'CE22-Jiefu-' + stamp[:8] + '-' + stamp[8:] + '.tar'
+    expected = 'Jiefu-BU.tar'
     if name != expected:
         raise ValueError('Unexpected upgrade package name')
     url = artifact['url']
@@ -104,7 +103,7 @@ def manual_response(feed):
     base, name = url.rsplit('/', 1)
     return {CHANNEL: {
         'url': base + '/',
-        'prettyname_regex': r'CE22-Jiefu-(.*?)\.tar',
+        'prettyname_regex': r'(Jiefu-BU)\.tar$',
         'project': {ARCHITECTURE: {'releases': {'1': {'file': {'name': name}}}}},
     }}
 

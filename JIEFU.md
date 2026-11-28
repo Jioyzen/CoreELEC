@@ -97,51 +97,9 @@ BUILD_SUFFIX=jiefu
 `.img.gz` 解出 FAT 分区及 SYSTEM，核对设备树、官方启动默认配置、固件、官方 TEE/DV 加载服务、无 DV 模块、
 源码提交和升级包内容，再运行镜像中嵌入的离线安装器验证。验证通过才生成发布目录。
 
-## GitHub Actions、产物和升级
+## 构建与发布
 
-本分支保留已注册的工作流路径 `.github/workflows/s905x2-weekly.yml`，内容改为
-**Jiefu S905X2-BU media image (manual)**，只接受此分支的手动触发。
-继续使用仓库已有标签 `coreelec-s905x2` 的自托管 Linux X64 runner。
-
-```bash
-gh workflow run s905x2-weekly.yml --ref jiefu-bu-8822cs
-```
-
-工作流没有定时同步或分支推送；通过后上传保留 14 天的构建 artifact。
-手动设置 `publish=true` 时，在产物校验成功后发布独立 jiefu 预发布版本，
-不会设为 Latest，也不更新稳定频道。
-发布标题使用简短中文名称，说明由 `tools/jiefu/RELEASE-NOTES.md` 生成，
-插件及依赖数量取自本次镜像的离线验证报告。
-现有 K 分支中的每周工作流继续按原配置运行。两个流程使用同一 Actions 并发组，
-避免在同一 runner 上同时进行大型编译；构建缓存目录仍独立。
-
-产物使用简短名称，如 `CE22-Jiefu-20261107-103014.img.gz` / `.tar`，包含 `.img.gz`、`.tar`、`SHA256SUMS`、
-`build-manifest.json`、`offline-image-validation.json` 和 `update.json`。
-首次安装刷写 USB/SD 镜像；升级包只用于同一 jiefu NO 机型。
-不修改官方 initramfs 升级判断和 `canupdate.sh`；同架构手工放置错误升级包仍可能被接受，
-因此必须人工选对机型。自动更新客户端使用独立板型、版别和文件名检查来隔离频道。
-
-
-更新客户端仅访问 `releases/download/jiefu-channel/update.json`，并校验板型、版本、
-架构、版别、文件名、下载地址、大小和 SHA256。频道尚未发布或网络不可用时返回无更新。
-本轮不会建立该频道。后续每个候选构建先做 USB 实机回归，再以清单中的唯一
-`release_tag` 发布该目录的产物，并设为 **prerelease / 非 Latest**。
-需要开放系统更新时，将已验证版本的 `update.json` 发布到独立的 `jiefu-channel`
-预发布 Release；始终保持非 Latest，避免影响原机型的发布源。
-
-升级保留用户已有的 `/flash/config.ini`。从手工维修版迁移时，应先备份再删除临时
-调试参数，使用官方默认配置；新刷写镜像直接带官方文件。
-
-验证 runner 连接而不编译完整镜像，可执行：
-
-```bash
-gh workflow run s905x2-weekly.yml --ref jiefu-bu-8822cs -f validation_only=true
-```
-
-本机 runner 位于 `/home/zeng/actions-runner`，注册名称 `s905x2-persistent-builder`，
-标签含 `coreelec-s905x2,jiefu`，由 systemd 以普通用户 `zeng` 开机启动。
-工作流检查主机依赖、实际板级测试及构建依赖计划。
-
+三个机型使用同一工作流，详见 [README.md](README.md)。BU 产物为 Jiefu-BU.img.gz 和 Jiefu-BU.tar，通过 jiefu-channel/update.json 分发升级。升级保留用户已有的 /flash/config.ini。
 
 ## 固件边界和验证状态
 
@@ -160,7 +118,7 @@ CoreELEC 标准的 `aml_autoscript` 多系统引导机制，可能保存必要�
 - 与本地实机最终 DTB 反编译后比较，恢复 CEC 默认后，仅 `model` 名称与 `aocec/status` 相比维修基线有预期差异；维修基线 SHA256 为
   `8d90fdfbc30112c13c14d7f357163c0ad129e6eee9d67d10a5067360a792963e`。
 - 已执行真实安装钩子的隔离测试：板级包不含 DV、U-Boot 安装官方配置、TEE/DV 官方加载服务原样保留；验证自动更新拒绝其他板型和版别。
-- 已执行媒体版测试和相关包元数据检查；新补丁验证可干净应用。
+- 已执行海报墙版测试和相关包元数据检查；新补丁验证可干净应用。
 - **尚未编译完整新镜像，也未对本分支的新产物做实机回归。** 完整新编译产物仍待验证；本次对已有系统做恢复官方默认值的实机对照，结果记录在文末。
 
 后续候选镜像至少检查冷启动、重启、无屏幕日志的动画交接、USB 遥控、Wi-Fi/有线 DHCP、
@@ -210,15 +168,4 @@ SDIO 频率与本机硬件稳定性有关，USB 则有明确共享 PHY 初始化
 本机 runner 真实接收并完成了
 [GitHub Actions 验证任务](https://github.com/Jioyzen/CoreELEC/actions/runs/42330293067)，
 执行主机为 `zeng-ubuntu-ai02`，包含主机依赖检查、板级/媒体测试和构建依赖解析。
-完整镜像编译尚未执行。默认分支与 K 媒体分支均已停止普通版构建。
-
-## 固定源码构建并发布
-
-```bash
-gh workflow run s905x2-weekly.yml --ref jiefu-bu-8822cs \
-  -f validation_only=false -f publish=true
-```
-
-工作流固定使用触发时的分支提交，不合并上游。发布前再次校验 SHA256、板型、
-源码提交、升级包与镜像的对应关系及离线部署报告；先上传到 draft，
-全部上传完成后才转为公开 prerelease。正式稳定频道仍需新镜像实机验证后单独开放。
+该记录仅覆盖当时的主机和配置验证。
