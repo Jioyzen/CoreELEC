@@ -11,7 +11,8 @@ spec=importlib.util.spec_from_file_location('media_updates',source);module=impor
 
 def feed(edition):
     version='22.0-Piers_devel_20261015000000'
-    name='CoreELEC-Amlogic-no.aarch64-'+version+('-MEDIA' if edition=='media' else '')+'-S905X2-U212-2G-RTL8822CS.tar'
+    name = ('SEI500.tar' if edition == 'media' else
+            f'CoreELEC-Amlogic-no.aarch64-{version}-S905X2-U212-2G-RTL8822CS.tar')
     return {'schema':1,'edition':edition,'board_id':module.BOARD_ID,'architecture':module.ARCHITECTURE,
         'version':version,'build_id':'a'*40,'artifact':{'name':name,'url':module.RELEASE_BASE+'media-test/'+name,'size':100,'sha256':'b'*64}}
 

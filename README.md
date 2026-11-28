@@ -1,16 +1,16 @@
-# S905X2 CoreELEC 22 NO 设备版
+# S905X2 CoreELEC 22 NO 海报墙版
 
-基于 [CoreELEC](https://github.com/CoreELEC/CoreELEC) 官方 `coreelec-22`，为以下三台 S905X2 盒子维护专用镜像。当前只构建完整媒体版，历史普通版可在 Releases 查找。
+基于 [CoreELEC](https://github.com/CoreELEC/CoreELEC) 官方 `coreelec-22`，为以下三台 S905X2 盒子维护专用镜像。三台盒子统一维护海报墙版。
 
 | 设备 | 源码分支 | 镜像文件名标识 |
 | --- | --- | --- |
-| 电焊哥 SEI500 · S905X2-K · RTL8822CS · 支持杜比视界 | [`sei500-8822cs`](https://github.com/Jioyzen/CoreELEC/tree/sei500-8822cs) | `-MEDIA-S905X2-U212-2G-RTL8822CS` |
-| 杰夫与友 Jeff2021 · S905X2-BU · RTL8822CS · PI.4333 | [`jiefu-bu-8822cs`](https://github.com/Jioyzen/CoreELEC/tree/jiefu-bu-8822cs) | `CE22-Jiefu-` 加日期 |
-| 杰夫与友 Jeff2021 Box 2.0 · S905X2-NU · RTL8822BS · PI.4371 | [`jiefu-nu-8822bs`](https://github.com/Jioyzen/CoreELEC/tree/jiefu-nu-8822bs)（默认分支） | `CE22-Jiefu-NU-` |
+| 电焊哥 SEI500 · S905X2-K · RTL8822CS · 支持杜比视界 | [`sei500-8822cs`](https://github.com/Jioyzen/CoreELEC/tree/sei500-8822cs) | `SEI500` |
+| 杰夫与友 Jeff2021 · S905X2-BU · RTL8822CS · PI.4333 | [`jiefu-bu-8822cs`](https://github.com/Jioyzen/CoreELEC/tree/jiefu-bu-8822cs) | `Jiefu-BU` |
+| 杰夫与友 Jeff2021 Box 2.0 · S905X2-NU · RTL8822BS · PI.4371 | [`jiefu-nu-8822bs`](https://github.com/Jioyzen/CoreELEC/tree/jiefu-nu-8822bs)（默认分支） | `Jiefu-NU` |
 
 镜像预置各自的设备树。请按板型和无线芯片选包，其他 S905X2 盒子的内存布局、无线配置和启动参数可能不同。
 
-[全部版本](https://github.com/Jioyzen/CoreELEC/releases) · [构建记录](https://github.com/Jioyzen/CoreELEC/actions)
+[下载最新版](https://github.com/Jioyzen/CoreELEC/releases/latest) · [构建记录](https://github.com/Jioyzen/CoreELEC/actions)
 
 ## CoreELEC 的 Amlogic-NO（New Order）更新的内容
 有不少朋友问NO版本有哪些更新，与NG有啥区别，官方并没有统一的做总结，但是大致有以下区别：
@@ -32,13 +32,13 @@ CoreELEC 的 Amlogic-NO（New Order）相比 Amlogic-NG，属于一次底层平�
 
 两台杰夫设备均沿用官方 CEC 默认配置，由官方加载器处理 TEE/DV 探测。SEI500 镜像内置对应的 `dovi.ko`。
 
-## 完整媒体版
+## 海报墙版
 
-完整版首次启动会自动扩容、重启并部署插件和服务，可在屏幕上查看进度。
+海报墙版首次启动会自动扩容、重启并部署插件和服务，可在屏幕上查看进度。
 
-### 完整版功能特点
+### 海报墙版功能特点
 
-完整版在普通版系统修复的基础上，预装了桌面皮肤、媒体库管理、海报墙、天气和网络存储工具。刷写后会自动部署插件、依赖和服务主程序，首次部署不需要联网下载这些组件；连接网络后即可配置媒体来源、获取天气和刮削影片。
+海报墙版预装了桌面皮肤、媒体库管理、海报墙、天气和网络存储工具。刷写后会自动部署插件、依赖和服务主程序，首次部署不需要联网下载这些组件；连接网络后即可配置媒体来源、获取天气和刮削影片。
 
 - **定制桌面**：默认使用 Embuary Mod（Jioyzen）皮肤，提供程序坞、圆角应用卡片、内置壁纸切换和天气卡片，补全系统及常用菜单的中文翻译。
 - **媒体入库**：支持电影和电视剧目录扫描、TMDb 匹配、可选的 AI 兜底识别、手动匹配与扫描结果查看。电视剧以剧目录和季目录为主要匹配依据。
@@ -74,7 +74,7 @@ Alist、OpenList 和 CloudDrive2 的管理插件与主程序均包含在镜像�
 
 两种方式均使用 Kodi 媒体数据库，入库后可在海报墙中统一浏览和播放。首次入库后，可在“媒体库”中按需执行“缓存海报图片”及“缓存演员图片”，提前下载图片，减少后续浏览时的网络等待。
 
-### 完整版界面预览
+### 海报墙版界面预览
 
 ![桌面、应用、海报墙首页和系统设置](images/media-edition-home.png)
 
@@ -92,7 +92,7 @@ Alist、OpenList 和 CloudDrive2 的管理插件与主程序均包含在镜像�
 
 ## 升级与自动更新
 
-- `.img.gz` 用于首次刷写，`.tar` 用于同机型升级。已有匹配机型的媒体版可将 `.tar` 复制到 `/storage/.update/`（或 SMB 的 `Update` 共享），然后重启。换机型或从历史普通版迁移时使用专用启动镜像。
+- `.img.gz` 用于首次刷写，`.tar` 用于同机型升级。已有匹配机型的海报墙版可将 `.tar` 复制到 `/storage/.update/`（或 SMB 的 `Update` 共享），然后重启。换机型时使用对应设备的启动镜像。
 - 在 **CoreELEC 设置 → 更新** 可配置手动检查或自动下载。更新程序校验设备、版本、文件大小和 SHA-256，下载后在重启时安装。
 - SEI500、BU 和 NU 分别使用 `media-channel`、`jiefu-channel` 和 `jiefu-nu-channel` 的 `update.json`。通道发布后才能在设置里看到更新，也可以下载对应机型的 Release 升级包。
 - 已部署过临时修复的设备，升级前备份配置，并清理会覆盖镜像配置的旧无线替换服务、`LD_PRELOAD` 和 DTB 覆盖项。
@@ -107,7 +107,9 @@ Alist、OpenList 和 CloudDrive2 的管理插件与主程序均包含在镜像�
 | `jiefu-bu-8822cs` | `./tools/jiefu/build.sh` | `target/jiefu/jiefu-release/` |
 | `jiefu-nu-8822bs` | `./tools/jiefu/build.sh` | `target/jiefu-nu/jiefu-release/` |
 
-全部使用 `Amlogic-ce / Amlogic-no / aarch64`。Actions 使用自托管 runner，手动构建默认上传校验后的产物，显式启用 `publish` 才发布。SEI500 的周任务使用设备分支的已有源码。上游同步是独立的手动选项，当前构建基于现有提交。
+统一工作流 **构建并发布海报墙版** 使用本机自托管 runner，依次构建三台盒子的 `.img.gz` 和 `.tar`。每周日北京时间 03:00 自动合并官方 `coreelec-22`。手动运行可选择是否合并上游，默认直接使用设备分支源码。
+
+三套产物全部通过校验后，工作流发布一份 Latest，并将三个机型通道分别指向本机型的升级包。
 
 三条设备分支使用同一份 README。从默认分支维护内容，更新后将 README 同步至其余两条设备分支。
 

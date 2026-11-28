@@ -17,12 +17,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 HELPER = ROOT / 'projects/Amlogic-ce/packages/s905x2-board/sources/s905x2_updates.py'
 spec = importlib.util.spec_from_file_location('s905x2_updates', HELPER)
 u = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(u)
+with patch.object(pathlib.Path, 'is_file', return_value=True):
+    spec.loader.exec_module(u)
 sys.modules['s905x2_updates'] = u
 PAYLOAD = b'S905X2 test upgrade bytes'
 VERSION = '22.0-Piers_devel_20261010010000'
-NAME = f'CoreELEC-Amlogic-no.aarch64-{VERSION}-S905X2-U212-2G-RTL8822CS.tar'
-FEED = dict(schema=1, board_id=u.BOARD_ID, architecture=u.ARCHITECTURE,
+NAME = 'SEI500.tar'
+FEED = dict(schema=1, edition='media', board_id=u.BOARD_ID, architecture=u.ARCHITECTURE,
             version=VERSION, build_id='a' * 40,
             artifact=dict(name=NAME, url=u.RELEASE_BASE + 'test/' + NAME,
                           sha256=hashlib.sha256(PAYLOAD).hexdigest(), size=len(PAYLOAD)))

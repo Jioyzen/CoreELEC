@@ -15,7 +15,7 @@ FEED_URL = MEDIA_FEED_URL if EDITION == 'media' else BASE_FEED_URL
 RELEASE_BASE = 'https://github.com/Jioyzen/CoreELEC/releases/download/'
 BOARD_ID = 'g12a_s905x2_u212_2g_rtl8822cs'
 ARCHITECTURE = 'Amlogic-no.aarch64'
-CHANNEL = 'Jioyzen-Media-22' if EDITION == 'media' else 'S905X2-22'
+CHANNEL = 'SEI500-22' if EDITION == 'media' else 'S905X2-22'
 MARKER = '/usr/share/s905x2/manifest.json'
 
 
@@ -33,9 +33,8 @@ def validate_feed(data, architecture=ARCHITECTURE):
         raise ValueError('Update belongs to another edition')
     artifact = data['artifact']
     name = artifact['name']
-    expected = ('CoreELEC-' + ARCHITECTURE + '-' + data['version'] +
-                ('-MEDIA-S905X2-U212-2G-RTL8822CS.tar' if EDITION == 'media' else
-                 '-S905X2-U212-2G-RTL8822CS.tar'))
+    expected = 'SEI500.tar' if EDITION == 'media' else (
+        'CoreELEC-' + ARCHITECTURE + '-' + data['version'] + '-S905X2-U212-2G-RTL8822CS.tar')
     if name != expected:
         raise ValueError('Unexpected upgrade package name')
     url = artifact['url']
@@ -100,7 +99,8 @@ def manual_response(feed):
     base, name = url.rsplit('/', 1)
     return {CHANNEL: {
         'url': base + '/',
-        'prettyname_regex': r'CoreELEC-Amlogic-no\.aarch64-(.*?)(?:-MEDIA)?-S905X2-U212-2G-RTL8822CS\.tar',
+        'prettyname_regex': r'(SEI500)\.tar$' if EDITION == 'media' else
+                            r'CoreELEC-Amlogic-no\.aarch64-(.*?)(?:-MEDIA)?-S905X2-U212-2G-RTL8822CS\.tar',
         'project': {ARCHITECTURE: {'releases': {'1': {'file': {'name': name}}}}},
     }}
 

@@ -37,7 +37,7 @@ def collect():
     package=None
     for path in source.iterdir():
         if path.name.endswith(('.img.gz','.tar')):
-            name=path.name.replace('-S905X2-U212-2G-RTL8822CS','-MEDIA-S905X2-U212-2G-RTL8822CS')
+            name = 'SEI500.tar' if path.suffix == '.tar' else 'SEI500.img.gz'
             shutil.copy2(path,out/name)
             if name.endswith('.tar'):package=out/name
     assert package is not None
@@ -54,20 +54,8 @@ def collect():
     (out/'offline-image-validation.json').write_text(json.dumps(image_validation,indent=2)+'\n')
     base.update(edition='media',release_tag=tag,profile=profile,artifacts={p.name:sha256(p) for p in out.iterdir() if p.name.endswith(('.img.gz','.tar'))})
     (out/'build-manifest.json').write_text(json.dumps(base,ensure_ascii=False,indent=2)+'\n')
-    (out/'RELEASE-NOTES.md').write_text('''# Jioyzen 完整播放器固件
-
-适配 S905X2 U212 / 2GB / RTL8822CS。独立媒体版，使用 media-channel 更新源。
-
-- `.img.gz` 用于首次刷写 USB / SD。系统分区 1GB，首次启动扩展数据分区并离线部署软件；建议使用至少 4GB 的介质。
-- `.tar` 用于同一媒体版升级，保留用户账号、媒体库、设置和较新的插件。基础版不会自动升级到此媒体版。
-- 内置37个插件及依赖、Java、Alist / OpenList / CloudDrive2 程序、遥控默认配置。10个维护插件固定为已验证发布版本。
-- 自动启用 Embuary Mod、中文和天气卡片；默认自动获取位置。
-- JellyCon 客户端预装但默认禁用，避免首次开机弹出局域网服务器扫描。
-- 首次桌面提供独立 Wi-Fi 连接向导；已有网络连接或无无线模块时跳过，连接后刷新天气。
-- 网络工具主程序已安装，默认未启用自启动。
-- 首次部署在 Logo 下方显示当前阶段、进度条和已用时间。
-
-'''+f'系统源码：{revision}\n离线软件配置：{profile["profile_id"]}\n')
+    (out/'RELEASE-NOTES.md').write_text(
+        'SEI500 海报墙版。.img.gz 用于外置介质刷写，.tar 用于同机型升级。' + chr(10))
     (out/'SHA256SUMS').write_text(''.join(sha256(p)+'  '+p.name+'\n' for p in sorted(out.iterdir()) if p.name!='SHA256SUMS'))
     print(out)
 

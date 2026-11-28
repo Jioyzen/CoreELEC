@@ -88,6 +88,7 @@ for label,path in [('linux','projects/Amlogic-ce/packages/linux/package.mk'),('c
  import re
  manifest[label+'_commit']=re.search(r'^PKG_VERSION="([^"]+)"', (root/path).read_text(),re.M)[1]
 os_release = dict(line.split('=',1) for line in (system/'etc/os-release').read_text().splitlines() if '=' in line)
+assert os_release['BUILD_ID'].strip(chr(34)) == revision, 'Stale image/source commit mismatch'
 manifest['version']=os_release['VERSION'].strip(chr(34))
 write_metadata(out,manifest['version'],revision,manifest['release_tag'])
 manifest['artifacts']={p.name:sha(p) for p in out.iterdir() if p.suffix in ['.gz','.tar']}
