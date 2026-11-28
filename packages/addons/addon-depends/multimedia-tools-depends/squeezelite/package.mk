@@ -2,8 +2,8 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="squeezelite"
-PKG_VERSION="afa8e834b2e2774016ca244a5f19f67ed0bd7d3b"
-PKG_SHA256="8e5e33a2462b115d87b6bacab73a59c3a940b522cb1b136829c8194b02a782fb"
+PKG_VERSION="b02a9ac77794c9914fa2b70caa98010e9f23cc2d"
+PKG_SHA256="aaba1edae29a5ac2722fd71945aaa97d4406b424d4e710a6eaae0e99ef7c3f33"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/ralph-irving/squeezelite"
 PKG_URL="https://github.com/ralph-irving/squeezelite/archive/${PKG_VERSION}.tar.gz"
