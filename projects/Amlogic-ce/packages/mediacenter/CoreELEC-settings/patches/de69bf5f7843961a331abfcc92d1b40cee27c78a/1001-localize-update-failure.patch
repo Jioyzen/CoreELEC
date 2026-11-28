@@ -1,0 +1,31 @@
+--- a/src/resources/lib/modules/updates.py
++++ b/src/resources/lib/modules/updates.py
+@@ -670,7 +670,7 @@
+                 partial = self.oe.TEMP + 'update_file'
+                 if os.path.isfile(partial):
+                     os.remove(partial)
+-                self.oe.notify('S905X2 Update', 'Upgrade download or verification failed; will retry.')
++                self.oe.notify(self.oe._(33534), self.oe._(33992))
+             self.oe.dbg_log('updates::do_autoupdate', 'ERROR: (' + repr(e) + ')')
+ 
+     def get_rpi_flashing_state(self):
+--- a/language/resource.language.en_gb/strings.po
++++ b/language/resource.language.en_gb/strings.po
+@@ -1680,3 +1680,7 @@
+ msgctxt "#33615"
+ msgid "Hidden 802.1X networks can not be set up here. Please create a ConnMan config file for them."
+ msgstr ""
++
++msgctxt "#33992"
++msgid "Upgrade download or verification failed; will retry."
++msgstr ""
+--- a/language/resource.language.zh_cn/strings.po
++++ b/language/resource.language.zh_cn/strings.po
+@@ -1702,3 +1702,7 @@
+ msgctxt "#33615"
+ msgid "Hidden 802.1X networks can not be set up here. Please create a ConnMan config file for them."
+ msgstr "隐藏的 802.1X 网络无法在此设置，请为其创建 ConnMan 配置文件。"
++
++msgctxt "#33992"
++msgid "Upgrade download or verification failed; will retry."
++msgstr "更新包下载或校验失败，稍后将重试。"

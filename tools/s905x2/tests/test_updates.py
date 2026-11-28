@@ -93,7 +93,7 @@ class UpdaterTests(unittest.TestCase):
             catalogs[locale] = catalog
         patch_file = ROOT / 'projects/Amlogic-ce/packages/mediacenter/CoreELEC-settings/patches/1000-s905x2-release-updates.patch'
         subprocess.run(['patch', '-p1', '-i', str(patch_file)], cwd=cls.tmp.name, check=True, stdout=subprocess.DEVNULL)
-        patch_file = patch_file.with_name('1001-localize-update-confirmation.patch')
+        patch_file = patch_file.parent / '0604ae22e77ba7e079adfd83331954472917ad14' / '1001-localize-update-confirmation.patch'
         subprocess.run(['patch', '-p1', '-i', str(patch_file)], cwd=cls.tmp.name, check=True, stdout=subprocess.DEVNULL)
         cls.catalogs = {}
         for locale, catalog in catalogs.items():
