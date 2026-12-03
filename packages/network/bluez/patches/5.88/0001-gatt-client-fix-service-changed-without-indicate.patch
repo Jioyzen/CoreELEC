@@ -1,0 +1,62 @@
+From 0f08061cb4d335ef4939dcdde077e85e94697c8a Mon Sep 17 00:00:00 2001
+From: Marian Poltak <marianpoltak@gmail.com>
+Date: Fri, 13 Nov 2026 17:53:40 +0100
+Subject: [PATCH] shared/gatt-client: Fix init when Service Changed lacks
+ Indicate
+
+register_service_changed() requests indications explicitly and
+register_notify() rejects this when the characteristic does not declare
+the Indicate property. Some devices, e.g. the Aqara Presence Sensor P2
+in Matter commissioning mode, declare Service Changed as Read | Notify
+only, so the client initialization fails and no services are exported,
+although ServicesResolved is set.
+
+Request indications only when they are supported, and otherwise pick
+the CCC value from the properties as before.
+
+Fixes: 52fdca35b8e7 ("shared/gatt-client: Allow registering notify with explicit CCC value")
+Assisted-by: Claude:claude-opus-5-5
+---
+ src/shared/gatt-client.c | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/src/shared/gatt-client.c b/src/shared/gatt-client.c
+index e2e7113d0a..31982bd29a 100644
+--- a/src/shared/gatt-client.c
++++ b/src/shared/gatt-client.c
+@@ -1912,6 +1912,8 @@ static bool register_service_changed(struct bt_gatt_client *client)
+ {
+ 	bt_uuid_t uuid;
+ 	struct gatt_db_attribute *attr = NULL;
++	uint8_t properties;
++	uint16_t ccc_value = 0;
+ 
+ 	bt_uuid16_create(&uuid, SVC_CHNGD_UUID);
+ 
+@@ -1923,6 +1925,17 @@ static bool register_service_changed(struct bt_gatt_client *client)
+ 	if (!attr)
+ 		return true;
+ 
++	/*
++	 * "Service Changed" shall be indicated, but some devices only
++	 * declare the notify property. Request indications only when they
++	 * are supported, otherwise let register_notify() pick the CCC value
++	 * from the properties.
++	 */
++	if (gatt_db_attribute_get_char_data(attr, NULL, NULL, &properties,
++							NULL, NULL) &&
++				(properties & BT_GATT_CHRC_PROP_INDICATE))
++		ccc_value = 0x0002;
++
+ 	/*
+ 	 * Register an indication handler for the "Service Changed"
+ 	 * characteristic and report ready only if the handler is registered
+@@ -1930,7 +1943,7 @@ static bool register_service_changed(struct bt_gatt_client *client)
+ 	 */
+ 	client->svc_chngd_ind_id = register_notify(client,
+ 					gatt_db_attribute_get_handle(attr),
+-					0x0002,
++					ccc_value,
+ 					service_changed_register_cb,
+ 					service_changed_cb,
+ 					client, NULL);
