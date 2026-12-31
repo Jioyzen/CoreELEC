@@ -3,12 +3,14 @@
 import hashlib,json,os,pathlib,shutil,subprocess,tarfile,datetime
 from release_metadata import write_metadata
 from image_validation import verify_base_system
+from network_validation import validate_network
 root=pathlib.Path(__file__).resolve().parents[2]
 target=pathlib.Path(os.environ.get('TARGET_DIR',root/'target'))
 build=pathlib.Path(os.environ.get('BUILD_DIR',root))/'build.CoreELEC-Amlogic-no.aarch64-22'
 # CoreELEC builds mtools itself, so verification need not depend on host mtools.
 mcopy=shutil.which('mcopy') or str(build/'toolchain/bin/mcopy')
 system=build/'image/system'
+validate_network(system)
 # A firmware build must not reactivate unsupported SSH terminal integration.
 for profile in ('70-systemd-shell-extra', '80-systemd-osc-context'):
  assert not os.path.lexists(system/'etc/profile.d'/(profile+'.sh')), 'systemd shell profile still active'
