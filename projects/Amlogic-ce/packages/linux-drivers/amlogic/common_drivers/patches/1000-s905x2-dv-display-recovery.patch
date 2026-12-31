@@ -1,54 +1,12 @@
+Subject: [PATCH] amlogic: drop damaged EL pairs and register the RTL8822CS board
+
+Leave BL/EL lifetime to the upstream video keeper and provider teardown.
+Only consume damaged pairs before display. Keep the board DTB used by the
+subsequent hardware patches.
+
 --- a/drivers/media/video_sink/video.c
 +++ b/drivers/media/video_sink/video.c
-@@ -102,6 +102,7 @@
- #include <linux/amlogic/media/video_sink/video.h>
- #include <linux/amlogic/media/codec_mm/configs.h>
- #include <linux/amlogic/media/codec_mm/codec_mm.h>
-+#include <linux/amlogic/media/codec_mm/codec_mm_keeper.h>
- 
- #include "../common/vfm/vfm.h"
- #ifdef CONFIG_AMLOGIC_MEDIA_ENHANCEMENT_DOLBYVISION
-@@ -1025,6 +1026,11 @@
- 	return false;
- }
- 
-+/* Preserve the complete kept DV frame across a decoder reset. */
-+static bool dv_keep_last_el = true;
-+module_param(dv_keep_last_el, bool, 0644);
-+MODULE_PARM_DESC(dv_keep_last_el, "Keep locked DV EL together with BL during decoder reset");
-+
- static void video_vf_unreg_provider(void)
- {
- 	ulong flags;
-@@ -1141,6 +1147,8 @@
- 		need_disable_vd[1] = true;
- 	if (is_amdv_enable()) {
- 		if (cur_dispbuf2 == &vf_local2) {
-+			if (dv_keep_last_el)
-+				el_vf = &vf_local2;
- 			cur_dispbuf2 = NULL;
- 		} else if (cur_dispbuf2) {
- 			vf_local2 = *cur_dispbuf2;
-@@ -1232,6 +1240,18 @@
- 	if (cur_dispbuf[0])
- 		keeped = vf_keep_current
- 			(cur_dispbuf[0], el_vf);
-+
-+	/* The keeper pins both compressed body/header allocations.  Leave
-+	 * their display pairing intact until a new BL/EL pair is toggled.
-+	 */
-+	if (dv_keep_last_el && el_vf && el_vf->mem_handle &&
-+	    codec_mm_keeper_mem_is_pinned(el_vf->mem_handle) &&
-+	    (!el_vf->mem_head_handle || codec_mm_keeper_mem_is_pinned(el_vf->mem_head_handle)) &&
-+	    keeped > 0 && !(blackout[0] | force_blackout)) {
-+		cur_dispbuf2 = el_vf;
-+		need_disable_vd[1] = false;
-+		pr_info("DV reset keeper: retain BL and EL display pair\n");
-+	}
- 
- 	pr_info("%s: vd1 used: %s, vd2 used: %s, vd3 used: %s, keep_ret:%d, black_out:%d, cur_dispbuf:%p\n",
- 		__func__,
-@@ -4002,6 +4022,16 @@
+@@ -4002,6 +4002,16 @@
  				}
  			}
  #endif
@@ -65,7 +23,7 @@
  			path0_new_frame = vsync_toggle_frame(vf, __LINE__);
  			/* The v4l2 capture needs a empty vframe to flush */
  			if (has_receive_dummy_vframe())
-@@ -4132,6 +4162,16 @@
+@@ -4132,6 +4142,16 @@
  							       __LINE__);
  						break;
  					}
@@ -82,45 +40,6 @@
  					path0_new_frame = vsync_toggle_frame(vf, __LINE__);
  #ifdef CONFIG_AMLOGIC_MEDIA_ENHANCEMENT_DOLBYVISION
  					if (vd_path_id[0] == VFM_PATH_AMVIDEO ||
---- a/drivers/media/common/codec_mm/codec_mm_keeper.c
-+++ b/drivers/media/common/codec_mm/codec_mm_keeper.c
-@@ -46,6 +46,26 @@
- 	return &codec_keeper_mgr_private;
- }
- 
-+/* Unlike is_codec_mm_kept(), this also accepts a scatter handle. */
-+int codec_mm_keeper_mem_is_pinned(void *mem_handle)
-+{
-+	struct codec_mm_keeper_mgr *mgr = get_codec_mm_keeper_mgr();
-+	unsigned long flags;
-+	int i, found = 0;
-+
-+	if (!mem_handle)
-+		return 0;
-+	spin_lock_irqsave(&mgr->lock, flags);
-+	for (i = 0; i < MAX_KEEP_FRAME; i++) {
-+		if (mgr->keep_list[i].handle == mem_handle) {
-+			found = 1;
-+			break;
-+		}
-+	}
-+	spin_unlock_irqrestore(&mgr->lock, flags);
-+	return found;
-+}
-+
- int is_codec_mm_kept(void *mem_handle)
- {
- 	return codec_mm_has_owner(mem_handle, KEEP_NAME);
---- a/include/linux/amlogic/media/codec_mm/codec_mm_keeper.h
-+++ b/include/linux/amlogic/media/codec_mm/codec_mm_keeper.h
-@@ -18,6 +18,7 @@
- int codec_mm_keeper_mask_keep_mem(void *mem_handle, int type);
- 
- int is_codec_mm_kept(void *mem_handle);
-+int codec_mm_keeper_mem_is_pinned(void *mem_handle);
- /*
-  *can call in irq
-  */
 --- a/drivers/media/enhancement/amdolby_vision/amdv.c
 +++ b/drivers/media/enhancement/amdolby_vision/amdv.c
 @@ -4980,6 +4980,22 @@

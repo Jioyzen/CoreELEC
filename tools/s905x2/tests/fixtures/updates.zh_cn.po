@@ -1,0 +1,15 @@
+msgctxt "#33534"
+msgid "CoreELEC Update"
+msgstr "CoreELEC 更新"
+
+msgctxt "#33535"
+msgid "An update is available, would you like to download it now?"
+msgstr "有可用的更新，是否立即下载？"
+
+msgctxt "#33536"
+msgid "An update has been downloaded, would you like to reboot now to apply it?"
+msgstr "更新已下载完成，是否立即重启以应用更新？"
+
+msgctxt "#33615"
+msgid "Hidden 802.1X networks can not be set up here. Please create a ConnMan config file for them."
+msgstr "隐藏的 802.1X 网络无法在此设置，请为其创建 ConnMan 配置文件。"
