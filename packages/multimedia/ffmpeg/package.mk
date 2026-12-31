@@ -3,8 +3,8 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="ffmpeg"
-PKG_VERSION="9.0.2"
-PKG_SHA256="8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e"
+PKG_VERSION="9.0.3"
+PKG_SHA256="ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://ffmpeg.org"
 PKG_URL="http://ffmpeg.org/releases/ffmpeg-${PKG_VERSION}.tar.xz"
@@ -47,6 +47,9 @@ case "${PROJECT}" in
     case "${PROJECT}" in
       Allwinner | Rockchip)
         PKG_PATCH_DIRS+=" vf-deinterlace-v4l2m2m"
+        ;;
+      Samsung)
+        PKG_PATCH_DIRS+=" v4l2-exynos"
         ;;
     esac
     ;;
@@ -95,6 +98,13 @@ if [ "${DISPLAYSERVER}" != "x11" ]; then
   PKG_DEPENDS_TARGET+=" libdrm"
   PKG_NEED_UNPACK+=" $(get_pkg_directory libdrm)"
   PKG_FFMPEG_VAAPI=" --enable-libdrm"
+fi
+
+if listcontains "${GRAPHIC_DRIVERS}" "(nvidia|nvidia-ng)"; then
+  PKG_DEPENDS_TARGET+=" nv-codec-headers llvm:host"
+  PKG_FFMPEG_NVCODEC="--enable-ffnvcodec --enable-cuda-llvm --nvcc=${TOOLCHAIN}/bin/clang"
+else
+  PKG_FFMPEG_NVCODEC="--disable-ffnvcodec"
 fi
 
 if build_with_debug; then
@@ -182,6 +192,7 @@ configure_target() {
               --disable-small \
               ${PKG_FFMPEG_V4L2} \
               ${PKG_FFMPEG_VAAPI} \
+              ${PKG_FFMPEG_NVCODEC} \
               --disable-vdpau \
               ${PKG_FFMPEG_RPI} \
               --enable-runtime-cpudetect \

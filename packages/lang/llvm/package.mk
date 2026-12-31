@@ -3,8 +3,8 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="llvm"
-PKG_VERSION="23.1.6"
-PKG_SHA256="d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da"
+PKG_VERSION="23.1.8"
+PKG_SHA256="3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433"
 PKG_LICENSE="Apache-2.0 WITH LLVM-exception"
 PKG_SITE="http://llvm.org/"
 PKG_URL="https://github.com/llvm/llvm-project/releases/download/llvmorg-${PKG_VERSION}/llvm-project-${PKG_VERSION/-/}.src.tar.xz"
@@ -87,6 +87,10 @@ pre_configure_host() {
       LLVM_BUILD_TARGETS+="\;X86\;AMDGPU"
       ;;
   esac
+
+  if listcontains "${GRAPHIC_DRIVERS}" "(nvidia|nvidia-ng)"; then
+    LLVM_BUILD_TARGETS+="\;NVPTX"
+  fi
 
   mkdir -p ${PKG_BUILD}/.${HOST_NAME}
   cd ${PKG_BUILD}/.${HOST_NAME}

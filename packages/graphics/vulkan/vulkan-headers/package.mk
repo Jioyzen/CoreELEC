@@ -3,8 +3,8 @@
 # Copyright (C) 2021-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="vulkan-headers"
-PKG_VERSION="1.4.369"
-PKG_SHA256="a63c6efc6f611e46aa83d65947398d548a718d3a32075e7b2238a930b3a42ced"
+PKG_VERSION="1.4.372"
+PKG_SHA256="836b7b577972bbc7b263a0f42471dae3763f73b1c9936c07995abf53daaaa182"
 PKG_LICENSE="Apache-2.0 OR MIT"
 PKG_SITE="https://github.com/KhronosGroup/Vulkan-Headers"
 PKG_URL="https://github.com/KhronosGroup/Vulkan-Headers/archive/v${PKG_VERSION}.tar.gz"
