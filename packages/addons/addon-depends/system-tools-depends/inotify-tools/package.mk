@@ -2,8 +2,8 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="inotify-tools"
-PKG_VERSION="4.26.291"
-PKG_SHA256="633c012d30a0f66770454ee15e6d5d24003a61206b4a698cc4b32e6715855667"
+PKG_VERSION="4.26.346"
+PKG_SHA256="8a07bf0e0a30e098a22463f3630e2bc67c4acfa78a07dfd9dac24eb1dd2c12fd"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/inotify-tools/inotify-tools"
 PKG_URL="https://github.com/inotify-tools/inotify-tools/releases/download/${PKG_VERSION}/${PKG_NAME}-${PKG_VERSION}.tar.gz"

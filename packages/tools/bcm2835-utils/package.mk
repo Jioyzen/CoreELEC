@@ -2,8 +2,8 @@
 # Copyright (C) 2023-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="bcm2835-utils"
-PKG_VERSION="ac6422ed74d0baf790a4adb99861d42b3aaae2e6"
-PKG_SHA256="4b7a6c4b59e28338d6e6ef5e9e391db1cf2ac9eee66da2ec81ffc61eb4933274"
+PKG_VERSION="0042bc493d71c86f15c502c3cf34a1e2bab62842"
+PKG_SHA256="18c104af522e64251b9c72623d34a0a1926ed67537c7e4a9414bd130dbdbb9d9"
 PKG_ARCH="arm aarch64"
 PKG_LICENSE="BSD-3-Clause"
 PKG_SITE="https://github.com/raspberrypi/utils"
