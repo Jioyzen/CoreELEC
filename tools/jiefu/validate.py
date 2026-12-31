@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
 """Validate the board contract in compiled DTBs and extracted SYSTEM images."""
+from configparser import ConfigParser
 import hashlib
 from fnmatch import fnmatchcase
 import json
 import pathlib
 import subprocess
+import xml.etree.ElementTree as ET
 
 BOARD_ID = 'g12a_s905x2_u212_2g_jeff2021_nu'
 OEM_ID = 'g12a_s905x2_u212_2g_rtl8822cs'
@@ -53,8 +55,35 @@ def validate_boot_config(path):
     assert not active, 'Jiefu must retain official boot configuration defaults'
 
 
+def validate_network(system):
+    config = ConfigParser(interpolation=None)
+    config.optionxform = str
+    config.read_string((system / 'etc/connman/main.conf').read_text())
+    config.read_string((system / 'usr/share/connman/settings').read_text())
+    assert config.get('WiFi', 'Enable') == 'true'
+    assert config.get('global', 'OfflineMode') == 'false'
+    for key, expected in {
+        'BackgroundScanning': 'true',
+        'UseGatewaysAsTimeservers': 'true',
+        'FallbackTimeservers': 'ntp.aliyun.com,cn.pool.ntp.org,0.pool.ntp.org',
+        'PreferredTechnologies': 'ethernet,wifi,cellular',
+        'AlwaysConnectedTechnologies': 'wifi',
+        'OnlineCheckMode': 'none',
+    }.items():
+        assert config['General'].get(key) == expected, f'Unexpected NU ConnMan setting: {key}'
+    helper = system / 'usr/bin/jiefu-wifi'
+    assert helper.is_file() and helper.stat().st_mode & 0o111
+    assert not list(system.rglob('homewifi.config')), 'Never package a personal Wi-Fi profile'
+    wait = (system / 'usr/lib/kodi/kodi-waitonnetwork').read_text().splitlines()
+    assert [line for line in wait if line.startswith('DEFAULT_WAIT=')] == ['DEFAULT_WAIT=0']
+    xml = ET.parse(system / 'usr/share/kodi/system/settings/appliance.xml')
+    path = './/setting[@id="powermanagement.waitfornetwork"]/default'
+    assert [node.text for node in xml.findall(path)] == ['0']
+
+
 def validate_system(system):
     system = pathlib.Path(system)
+    validate_network(system)
     manifest = json.loads((system / 'usr/share/jiefu/manifest.json').read_text())
     assert manifest['dt_id'] == BOARD_ID and manifest['dolby_vision'] is False
     assert json.loads((system / 'usr/share/s905x2/manifest.json').read_text()) == manifest

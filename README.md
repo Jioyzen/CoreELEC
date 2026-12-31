@@ -30,6 +30,8 @@ CoreELEC 的 Amlogic-NO（New Order）相比 Amlogic-NG，属于一次底层平�
 - **Jeff2021 · S905X2-BU**：适配显示交接、保留内存和 USB 控制器，修复 RTL8822CS 的 SDIO、蓝牙固件和遥控重复键策略。
 - **Jeff2021 Box 2.0 · S905X2-NU**：使用独立 DTB。修正板载 SDIO 的 CMD11 电压切换，启用 SDR104，按 RTL8822BS 的 SDIO ID 自动加载带接收长度检查的厂商驱动，由网卡提供 MAC。补齐电源管理寄存器，禁用空的外置 MDIO 端口。此前运行中的盒子应用这些修复后，重启实测 Wi-Fi 单流上传约 470 Mbps、下载约 438 Mbps。
 
+NU 新构建默认跳过 Kodi 开机等网络的时间。多台 NU 共用一只 U 盘时，可用 [jiefu-wifi 配置换盒自动联网](JIEFU.md#启动和换盒联网)，每台盒子保留自己的无线 MAC。
+
 两台杰夫设备均沿用官方 CEC 默认配置，由官方加载器处理 TEE/DV 探测。SEI500 镜像内置对应的 `dovi.ko`。
 
 ## 海报墙版
