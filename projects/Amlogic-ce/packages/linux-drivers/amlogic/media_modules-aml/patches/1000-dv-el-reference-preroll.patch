@@ -3,7 +3,7 @@
 @@ -435,6 +435,11 @@
   *only for mode 0 and 1.
   */
- static u32 nal_skip_policy = 2;
+ static u32 nal_skip_policy = 1;
 +
 +/* Select an EL-only start policy without changing BL or ordinary HEVC. */
 +static int dv_el_start_policy = 0;

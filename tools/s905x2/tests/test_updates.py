@@ -82,18 +82,17 @@ class UpdaterTests(unittest.TestCase):
         dest = pathlib.Path(cls.tmp.name) / 'src/resources/lib/modules/updates.py'
         dest.parent.mkdir(parents=True)
         dest.write_bytes((ROOT / 'tools/s905x2/tests/fixtures/updates.py.source').read_bytes())
-        # Only the original final catalog entry is needed as append context.
-        # Full pinned upstream catalogs are also checked when applying patches
-        # in the firmware build.
+        # Use the upstream prompts and the last entry preceding the fork's
+        # extra message for download verification failures.
         catalogs = {}
-        for locale, translated in [('en_gb', ''), ('zh_cn', '请重启设备')]:
+        for locale in ('en_gb', 'zh_cn'):
             catalog = pathlib.Path(cls.tmp.name) / ('language/resource.language.' + locale + '/strings.po')
             catalog.parent.mkdir(parents=True)
-            catalog.write_text('msgctxt "#33533"\nmsgid "Please reboot device"\nmsgstr "' + translated + '"\n')
+            catalog.write_bytes((ROOT / 'tools/s905x2/tests/fixtures' / f'updates.{locale}.po').read_bytes())
             catalogs[locale] = catalog
         patch_file = ROOT / 'projects/Amlogic-ce/packages/mediacenter/CoreELEC-settings/patches/1000-s905x2-release-updates.patch'
         subprocess.run(['patch', '-p1', '-i', str(patch_file)], cwd=cls.tmp.name, check=True, stdout=subprocess.DEVNULL)
-        patch_file = patch_file.parent / '0604ae22e77ba7e079adfd83331954472917ad14' / '1001-localize-update-confirmation.patch'
+        patch_file = patch_file.parent / '1001-localize-update-failure.patch'
         subprocess.run(['patch', '-p1', '-i', str(patch_file)], cwd=cls.tmp.name, check=True, stdout=subprocess.DEVNULL)
         cls.catalogs = {}
         for locale, catalog in catalogs.items():
@@ -153,7 +152,7 @@ class UpdaterTests(unittest.TestCase):
                 with patch.object(u, 'fetch_feed', return_value=FEED), patch.object(u, 'read_os_release', return_value=LOCAL), patch.object(self.module.xbmcgui, 'Dialog') as dialog:
                     dialog.return_value.yesno.return_value = False
                     self.updater.check_updates_v2(force=True)
-                dialog.return_value.yesno.assert_called_once_with('CoreELEC', catalog[33990])
+                dialog.return_value.yesno.assert_called_once_with(catalog[33534], catalog[33535])
 
     def test_auto_download_verifies_and_stages_without_reboot(self):
         self.updater.struct['update']['settings']['AutoUpdate']['value'] = 'auto'
@@ -164,7 +163,7 @@ class UpdaterTests(unittest.TestCase):
         with patch.object(u, 'fetch_feed', return_value=FEED), patch.object(u, 'read_os_release', return_value=LOCAL), patch.object(self.module.subprocess, 'call'), patch.object(self.module.xbmc, 'restart', create=True) as restart, patch.object(self.module.xbmcgui, 'Dialog') as dialog:
             dialog.return_value.yesno.return_value = False
             self.updater.check_updates_v2()
-        dialog.return_value.yesno.assert_called_once_with('CoreELEC', self.catalogs['zh_cn'][33991])
+        dialog.return_value.yesno.assert_called_once_with(self.catalogs['zh_cn'][33534], self.catalogs['zh_cn'][33536])
         self.assertEqual((self.temp / 'staged' / NAME).read_bytes(), PAYLOAD)
         restart.assert_not_called()
         self.assertEqual(self.loaded_urls, [])
@@ -186,7 +185,7 @@ class UpdaterTests(unittest.TestCase):
         self.assertFalse(list((self.temp / 'staged').iterdir()))
         self.assertFalse((self.temp / 'update_file').exists())
         self.assertFalse(hasattr(self.updater, 'update_in_progress'))
-        self.assertEqual(self.notifications[-1], ('32363', self.catalogs['zh_cn'][33992]))
+        self.assertEqual(self.notifications[-1], (self.catalogs['zh_cn'][33534], self.catalogs['zh_cn'][33992]))
 
 
 if __name__ == '__main__':
