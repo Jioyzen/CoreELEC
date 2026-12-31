@@ -169,7 +169,7 @@
     </motorcomm_a>
   </motorcomm>
 
-  <wol status="migrated" version="3">
+  <wol status="migrated" dt_id_exclude="s6_s905x5_ugoos_am9" version="4">
     <wol_on name="on">
       <cmd path="ethernet@f*000 wol" type="i" >
         <value>1</value>
@@ -189,6 +189,13 @@
       </cmd>
     </edid>
   </custom_edid>
+  <cec_osd_name status="default" version="0">
+    <osd_name name="custom">
+      <cmd path="/amhdmitx/vend_data product_desc" type="s">
+        <value/>
+      </cmd>
+    </osd_name>
+  </cec_osd_name>
 
   <emmc status="HS200" version="0">
     <high_speed name="HS200,HS400">
