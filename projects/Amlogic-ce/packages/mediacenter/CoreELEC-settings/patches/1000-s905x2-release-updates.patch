@@ -54,7 +54,7 @@
 -                        if self.oe.BUILD == 'official':
 +                        if self.oe.BUILD == 'official' or os.path.isfile('/usr/share/s905x2/manifest.json'):
                              if self.struct['update']['settings']['UpdateNotify']['value'] == '1':
-                                 ceUpdate = xbmcgui.Dialog().yesno('CoreELEC', 'An update is available, would you like to download it now?')
+                                 ceUpdate = xbmcgui.Dialog().yesno(self.oe._(33534), self.oe._(33535))
                                  if(ceUpdate):
 @@ -626,6 +645,10 @@
                      os.makedirs(self.LOCAL_UPDATE_DIR)

@@ -1,0 +1,15 @@
+msgctxt "#33534"
+msgid "CoreELEC Update"
+msgstr ""
+
+msgctxt "#33535"
+msgid "An update is available, would you like to download it now?"
+msgstr ""
+
+msgctxt "#33536"
+msgid "An update has been downloaded, would you like to reboot now to apply it?"
+msgstr ""
+
+msgctxt "#33615"
+msgid "Hidden 802.1X networks can not be set up here. Please create a ConnMan config file for them."
+msgstr ""
